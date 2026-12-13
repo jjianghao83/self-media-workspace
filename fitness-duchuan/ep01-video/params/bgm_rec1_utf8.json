@@ -1,0 +1,157 @@
+{
+  "profile": "motiongit.music-recommendation/1",
+  "credits": 0,
+  "billing": {
+    "recommend_credits": 0,
+    "download_credits": 0,
+    "paid_generation": false
+  },
+  "source_status": "verified",
+  "package_source": {
+    "downloadId": "354c5cfc-4834-4050-b901-d3600d08c568",
+    "receiptSha256": "c7f74ca2679c8d5e17f52cfd4940d3e3fd41b882c677b08f187a4da569bbfa01",
+    "recipientAccountId": 8837,
+    "apiKeyId": 8861,
+    "authorAccountId": 292,
+    "templateId": 1265,
+    "releaseId": 1512,
+    "releaseArchiveSha256": "0ec8df898253f2d616bd6dcd448d76039786cf6abbb55241c7bb5f92a53cb666",
+    "descriptorSha256": null,
+    "templateVersion": "1.0.0"
+  },
+  "track": {
+    "rights_policy": "verified-license",
+    "kind": "music",
+    "provider": "licensed",
+    "source_asset_id": "holizna-deja-vu",
+    "title": "Deja Vu",
+    "title_zh": "似曾相识",
+    "source_url": "https://opengameart.org/content/chillout-instrumentals-collection",
+    "preview": "/api/v1/music/holizna-deja-vu?mode=preview",
+    "preview_sha256": "736a58b42553fa1fb2e67c9a0bd929813aca99084255a1a8bac617e13fee4033",
+    "preview_bytes": 477770,
+    "preview_duration_ms": 29800,
+    "actual_specs": {
+      "duration_ms": 124753,
+      "sample_rate": 44100,
+      "channels": 2
+    },
+    "license": {
+      "license_id": "CC0-1.0",
+      "license_version": "source-reviewed-20261014-more",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Holizna",
+      "source_url": "https://opengameart.org/content/chillout-instrumentals-collection",
+      "commercial_use": "allowed",
+      "adaptation": "allowed",
+      "standalone_redistribution": "allowed",
+      "verified_at": 1791938600,
+      "evidence": "Author upload page labels these downloads CC0; checked 2026-10-14. Original bytes/archive SHA-256 pinned in provenance."
+    },
+    "attribution": "Holizna / OpenGameArt (CC0-1.0)",
+    "allowed_actions": [
+      "select",
+      "view_source",
+      "preview"
+    ],
+    "mime": "audio/mpeg",
+    "sha256": "c59ac003a9e88972af04d3f9b549164cca09b197e7c898be3a9b641e4dc28161",
+    "bytes": 2496305,
+    "music": {
+      "types": [
+        "talking-head",
+        "ambient",
+        "emotional"
+      ],
+      "moods": [
+        "calm",
+        "reflective"
+      ],
+      "genres": [
+        "lofi",
+        "electronic"
+      ],
+      "tags": [
+        "instrumental",
+        "chillout",
+        "relaxing",
+        "舒缓",
+        "放松",
+        "叙事",
+        "回忆",
+        "似曾相识",
+        "口播",
+        "讲解",
+        "voiceover",
+        "氛围",
+        "安静",
+        "ambient",
+        "温暖",
+        "emotional",
+        "平静",
+        "calm",
+        "reflective",
+        "低保真",
+        "lofi",
+        "学习",
+        "电子",
+        "electronic"
+      ],
+      "bpm": null,
+      "loopable": null,
+      "classification_source": "Source descriptions and MotionGit editorial taxonomy v2; volume metrics measured by FFmpeg",
+      "vocals": "none",
+      "energy": "low",
+      "voiceover": "preferred",
+      "instruments": [],
+      "rhythm": "beat-driven",
+      "annotation_version": "motiongit.music-tags/2",
+      "audio_analysis": {
+        "method": "ffmpeg-volumedetect-30s-v1",
+        "sample_window_seconds": 30,
+        "start_seconds": 0,
+        "mean_volume_dbfs": -14.1,
+        "peak_volume_dbfs": 0
+      }
+    },
+    "id": "holizna-deja-vu",
+    "duration_s": 124.753,
+    "cost_credits": 0,
+    "preview_cost_credits": 0,
+    "download": "/api/v1/music/holizna-deja-vu?mode=download",
+    "source_ref": "src_36f84c46841e46659f1758887e494cc3",
+    "expires_at": 1796043094
+  },
+  "fit": {
+    "target_duration_s": 38,
+    "track_duration_s": 124.753,
+    "mode": "trim",
+    "repeat_count": 1,
+    "loop_allowed": false
+  },
+  "matching": {
+    "method": "local-catalog-tags-v2",
+    "types": [
+      "talking-head"
+    ],
+    "moods": [],
+    "genres": [
+      "electronic"
+    ],
+    "instruments": [],
+    "excluded": {
+      "types": [],
+      "moods": [],
+      "genres": [],
+      "instruments": []
+    },
+    "fallback": false,
+    "reasons": [
+      "Catalog type matches: talking-head",
+      "Catalog genre matches: electronic",
+      "Script or style matches curated catalog tags.",
+      "Full track covers the requested duration."
+    ],
+    "language": "zh-CN"
+  }
+}

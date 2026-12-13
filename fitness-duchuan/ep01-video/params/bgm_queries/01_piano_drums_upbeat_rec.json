@@ -1,0 +1,153 @@
+{
+  "profile": "motiongit.music-recommendation/1",
+  "credits": 0,
+  "billing": {
+    "recommend_credits": 0,
+    "download_credits": 0,
+    "paid_generation": false
+  },
+  "source_status": "verified",
+  "package_source": {
+    "downloadId": "354c5cfc-4834-4050-b901-d3600d08c568",
+    "receiptSha256": "c7f74ca2679c8d5e17f52cfd4940d3e3fd41b882c677b08f187a4da569bbfa01",
+    "recipientAccountId": 8837,
+    "apiKeyId": 8861,
+    "authorAccountId": 292,
+    "templateId": 1265,
+    "releaseId": 1512,
+    "releaseArchiveSha256": "0ec8df898253f2d616bd6dcd448d76039786cf6abbb55241c7bb5f92a53cb666",
+    "descriptorSha256": null,
+    "templateVersion": "1.0.0"
+  },
+  "track": {
+    "rights_policy": "verified-license",
+    "kind": "music",
+    "provider": "licensed",
+    "source_asset_id": "tozan-9045pianobluedrums",
+    "title": "Piano Blues with Drums",
+    "title_zh": "钢琴蓝调律动",
+    "source_url": "https://opengameart.org/content/midi-pack-1-24-new-tunes",
+    "preview": "/api/v1/music/tozan-9045pianobluedrums?mode=preview",
+    "preview_sha256": "fe64ce09bdfc8293b60bc5447fe6c9592cec2978506087557390c505af3c2cd7",
+    "preview_bytes": 477770,
+    "preview_duration_ms": 29800,
+    "actual_specs": {
+      "duration_ms": 116045,
+      "sample_rate": 44100,
+      "channels": 2
+    },
+    "license": {
+      "license_id": "CC0-1.0",
+      "license_version": "source-reviewed-20261014-variety",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Tozan",
+      "source_url": "https://opengameart.org/content/midi-pack-1-24-new-tunes",
+      "commercial_use": "allowed",
+      "adaptation": "allowed",
+      "standalone_redistribution": "allowed",
+      "verified_at": 1791948893,
+      "evidence": "Author upload page marks original OGG files CC0; reviewed 2026-10-14. Original SHA-256 pinned in provenance."
+    },
+    "attribution": "Tozan / OpenGameArt (CC0-1.0)",
+    "allowed_actions": [
+      "select",
+      "view_source",
+      "preview"
+    ],
+    "mime": "audio/mpeg",
+    "sha256": "d59280076d3c3ac4406c6138eb125b579bed91ed18787f6b6b751cce9679f1f1",
+    "bytes": 2322329,
+    "music": {
+      "types": [
+        "upbeat"
+      ],
+      "moods": [
+        "bright"
+      ],
+      "genres": [
+        "jazz",
+        "piano"
+      ],
+      "tags": [
+        "instrumental",
+        "piano",
+        "drums",
+        "blues",
+        "蓝调",
+        "轻快",
+        "日常",
+        "upbeat",
+        "明亮",
+        "bright",
+        "爵士",
+        "jazz",
+        "钢琴"
+      ],
+      "bpm": null,
+      "loopable": null,
+      "classification_source": "Source descriptions and MotionGit editorial taxonomy v2; volume metrics measured by FFmpeg",
+      "vocals": "none",
+      "energy": "medium",
+      "voiceover": "possible",
+      "instruments": [
+        "piano",
+        "drums"
+      ],
+      "rhythm": "beat-driven",
+      "annotation_version": "motiongit.music-tags/2",
+      "audio_analysis": {
+        "method": "ffmpeg-volumedetect-30s-v1",
+        "sample_window_seconds": 30,
+        "mean_volume_dbfs": -29,
+        "peak_volume_dbfs": -8.8
+      }
+    },
+    "id": "tozan-9045pianobluedrums",
+    "duration_s": 116.045,
+    "cost_credits": 0,
+    "preview_cost_credits": 0,
+    "download": "/api/v1/music/tozan-9045pianobluedrums?mode=download",
+    "source_ref": "src_452bd8fc7e61425c8a783d3c8876aafc",
+    "expires_at": 1796111980
+  },
+  "fit": {
+    "target_duration_s": 42,
+    "track_duration_s": 116.045,
+    "mode": "trim",
+    "repeat_count": 1,
+    "loop_allowed": false
+  },
+  "matching": {
+    "method": "local-catalog-tags-v2",
+    "types": [
+      "upbeat"
+    ],
+    "moods": [
+      "bright"
+    ],
+    "genres": [
+      "piano"
+    ],
+    "instruments": [
+      "piano",
+      "drums"
+    ],
+    "excluded": {
+      "types": [],
+      "moods": [],
+      "genres": [],
+      "instruments": []
+    },
+    "fallback": false,
+    "reasons": [
+      "Catalog type matches: upbeat",
+      "Catalog mood matches: bright",
+      "Catalog genre matches: piano",
+      "Catalog instrument matches: piano",
+      "Catalog instrument matches: drums",
+      "Script or style matches curated catalog tags.",
+      "Full track covers the requested duration."
+    ],
+    "language": "zh-CN"
+  }
+}

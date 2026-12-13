@@ -1,0 +1,11 @@
+{
+  "entries": [
+    {
+      "path": "../cheat-on-content/skills"
+    },
+    {
+      "path": "..",
+      "include_only": ["cheat-on-content"]
+    }
+  ]
+}

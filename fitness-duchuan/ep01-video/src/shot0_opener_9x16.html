@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>EP01 Shot 0 Opener 9:16</title>
+<style>
+  @font-face {
+    font-family: "NotoSansSC";
+    src: local("Noto Sans SC"), url("file:///C:/Windows/Fonts/NotoSansSC-VF.ttf") format("truetype");
+    font-weight: 100 900;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #000000;
+    font-family: "NotoSansSC", "Microsoft YaHei", "SimHei", sans-serif;
+    color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .canvas-9x16 {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    background: #000000;
+    overflow: hidden;
+  }
+
+  /* Identical Top 9:16 Series Header (matches Shots 1/2/4/5 to the pixel!) */
+  .series-top-bar {
+    position: absolute;
+    top: 96px;
+    left: 54px;
+    right: 54px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    opacity: 0.72;
+    font-size: 22px;
+    letter-spacing: 0.14em;
+    color: rgba(242, 167, 27, 0.85);
+    font-weight: 600;
+    z-index: 20;
+  }
+  .series-top-bar .series-tag {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .series-top-bar .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f2a71b;
+    box-shadow: 0 0 10px #f2a71b;
+  }
+  .series-top-bar .ep-code {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 20px;
+    color: rgba(255, 255, 255, 0.55);
+    letter-spacing: 0.18em;
+  }
+
+  /* Original 1080x1440 opener video positioned cleanly at y=164 */
+  .opener-stage {
+    position: absolute;
+    left: 0;
+    top: 164px;
+    width: 1080px;
+    height: 1440px;
+    background: #000000;
+    overflow: hidden;
+    border-top: 1.5px solid rgba(242, 167, 27, 0.34);
+    border-bottom: 1.5px solid rgba(242, 167, 27, 0.34);
+  }
+  .opener-frame {
+    width: 1080px;
+    height: 1440px;
+    display: block;
+    object-fit: cover;
+  }
+
+  /* Identical Bottom 9:16 Kit-2 Capsule Subtitle Zone (y=1646) */
+  .subtitle-zone {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 1646px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    z-index: 30;
+  }
+  .capsule-sub {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 40px;
+    border-radius: 999px;
+    background: rgba(14, 19, 30, 0.94);
+    border: 2px solid rgba(242, 167, 27, 0.56);
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.65),
+      0 0 26px rgba(242, 167, 27, 0.16);
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #f2f4f8;
+    white-space: nowrap;
+  }
+  .capsule-sub .hl {
+    color: #f2a71b;
+    font-weight: 900;
+    margin: 0 4px;
+    text-shadow: 0 0 18px rgba(242, 167, 27, 0.48);
+  }
+  .progress-track {
+    width: 420px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f2a71b, #ffe082);
+    border-radius: 999px;
+  }
+</style>
+</head>
+<body>
+<div class="canvas-9x16">
+  <div class="series-top-bar">
+    <div class="series-tag">
+      <span class="dot"></span>
+      <span>渡川～ · 瘦子干净增肌 14 个月实录</span>
+    </div>
+    <span class="ep-code">EP01 // 9:16</span>
+  </div>
+
+  <div class="opener-stage">
+    <img class="opener-frame" id="openerImg" src="" alt="" />
+  </div>
+
+  <div class="subtitle-zone">
+    <div class="capsule-sub" id="capsuleSub"></div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+  const easeOutBack = (t, s = 1.4) => {
+    const x = clamp(t) - 1;
+    return 1 + (s + 1) * x * x * x + s * x * x;
+  };
+
+  let FRAMES = [];
+  let DUR = 4.8;
+  let SUBS = [];
+
+  window.initOpener = function(frameSrcs, dur, subs) {
+    FRAMES = frameSrcs;
+    DUR = dur;
+    SUBS = subs;
+    if (FRAMES.length > 0) {
+      document.getElementById("openerImg").src = FRAMES[0];
+    }
+  };
+
+  window.renderAt = function(idx, t) {
+    const imgEl = document.getElementById("openerImg");
+    const safeIdx = Math.min(FRAMES.length - 1, Math.max(0, idx));
+    imgEl.src = FRAMES[safeIdx];
+
+    const subEl = document.getElementById("capsuleSub");
+    const activeSub = SUBS.find(s => t >= s.start && t < s.end) || SUBS[SUBS.length - 1];
+    if (activeSub) {
+      const subP = easeOutBack((t - activeSub.start) / 0.24, 1.35);
+      subEl.innerHTML = activeSub.html;
+      subEl.style.opacity = clamp((t - activeSub.start) / 0.10).toFixed(3);
+      subEl.style.transform = `translateY(${((1 - subP) * 14).toFixed(2)}px) scale(${(0.94 + 0.06 * subP).toFixed(4)})`;
+    }
+
+    document.getElementById("progressFill").style.width = `${(clamp(t / DUR) * 100).toFixed(2)}%`;
+  };
+</script>
+</body>
+</html>

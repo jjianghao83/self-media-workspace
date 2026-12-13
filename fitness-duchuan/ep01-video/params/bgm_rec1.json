@@ -1,0 +1,20 @@
+{
+  "profile": "motiongit.music-recommendation/1",
+  "track": {
+    "id": "holizna-deja-vu",
+    "source_asset_id": "holizna-deja-vu",
+    "title": "Deja Vu",
+    "title_zh": "似曾相识",
+    "download": "/api/v1/music/holizna-deja-vu?mode=download",
+    "source_ref": "src_e07874a4df184a5f9f86d6dfac9725ef",
+    "sha256": "c59ac003a9e88972af04d3f9b549164cca09b197e7c898be3a9b641e4dc28161",
+    "bytes": 2496305,
+    "mime": "audio/mpeg",
+    "duration_s": 124.753,
+    "license": {
+      "license_id": "CC0-1.0",
+      "author": "Holizna",
+      "commercial_use": "allowed"
+    }
+  }
+}

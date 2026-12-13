@@ -1,0 +1,66 @@
+# 自媒体工作区根目录 .gitignore
+# 目的：严防账号凭证与超大模型/成片视频上云，同时保留所有策划、脚本、预测、复盘文档和代码供 GitHub & Gemini 协作。
+
+# ── 1. 账号凭证 / 登录态（绝对禁止提交）──
+.auth/
+.auth-*/
+**/.auth/
+**/.auth-*/
+.cheat-secrets.json
+**/.cheat-secrets.json
+.env
+.env.*
+
+# ── 2. 本地缓存、Hook 副本与 IDE/Agent 本地配置 ──
+.cheat-cache/
+**/.cheat-cache/
+.cheat-hooks/
+**/.cheat-hooks/
+.claude/
+**/.claude/
+.debug/
+**/.debug/
+.vscode/
+.idea/
+.DS_Store
+._*
+*.tmp
+*.log
+*.swp
+*.swo
+
+# ── 3. Python / Node 环境 ──
+.venv/
+**/.venv/
+venv/
+**/venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.python-version
+node_modules/
+**/node_modules/
+
+# ── 4. 独立第三方仓库与超大开源视觉模型（超过 GitHub 100MB 限制）──
+video-replace-tools/
+cheat-on-content/
+
+# ── 5. 渲染成品视频 / 音频 / 大权重文件（保留代码与文档，方便 Gemini 轻量导入）──
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.pth
+*.pt
+*.onnx
+*.ckpt
+*.zip
+*.tar.gz
+fitness-duchuan/ep01-video/out/
+fitness-duchuan/ep01-video/assets/
+fitness-duchuan/ep01-video/templates/gallery_frames/

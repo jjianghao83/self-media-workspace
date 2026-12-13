@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>EP01 Shot 4 - Black Gold 9:16 Space Gallery</title>
+<style>
+  @font-face {
+    font-family: "NotoSansSC";
+    src: local("Noto Sans SC"), url("file:///C:/Windows/Fonts/NotoSansSC-VF.ttf") format("truetype");
+    font-weight: 100 900;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #000000;
+    font-family: "NotoSansSC", "Microsoft YaHei", "SimHei", sans-serif;
+    color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .canvas-9x16 {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    background: #000000;
+    overflow: hidden;
+  }
+
+  /* Top 9:16 Series Header (matches Shots 1, 2 v2, 5 v2) */
+  .series-top-bar {
+    position: absolute;
+    top: 96px;
+    left: 54px;
+    right: 54px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    opacity: 0.72;
+    font-size: 22px;
+    letter-spacing: 0.14em;
+    color: rgba(242, 167, 27, 0.85);
+    font-weight: 600;
+  }
+  .series-top-bar .series-tag {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .series-top-bar .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f2a71b;
+    box-shadow: 0 0 10px #f2a71b;
+  }
+  .series-top-bar .ep-code {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 20px;
+    color: rgba(255, 255, 255, 0.55);
+    letter-spacing: 0.18em;
+  }
+
+  /* Core 1080x1440 Black-Gold Viewfinder Stage */
+  .vf-stage {
+    position: absolute;
+    left: 0;
+    top: 164px;
+    width: 1080px;
+    height: 1440px;
+    background: #000000;
+    overflow: hidden;
+    border-top: 1.5px solid rgba(242, 167, 27, 0.34);
+    border-bottom: 1.5px solid rgba(242, 167, 27, 0.34);
+  }
+
+  /* Gallery Depth Ambient Glow (subtle warm black-gold corridor light) */
+  .gallery-ambient {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 68% 42% at 50% 45%, rgba(242, 167, 27, 0.11) 0%, rgba(20, 15, 6, 0.45) 45%, #000000 84%),
+      linear-gradient(180deg, #000000 0%, #090806 46%, #050504 72%, #000000 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Perspective floor & ceiling guide lines (SVG) */
+  .corridor-lines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* 3D Perspective Space Gallery Viewport */
+  .scene-3d {
+    position: absolute;
+    inset: 0;
+    perspective: 860px;
+    perspective-origin: 50% 48%;
+    overflow: hidden;
+    z-index: 5;
+  }
+
+  .world-3d {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+  }
+
+  /* Ceiling Linear Gold Light Bars (receding in Z just like Space Gallery) */
+  .ceiling-light {
+    position: absolute;
+    left: -130px;
+    top: -460px;
+    width: 260px;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, rgba(255, 224, 150, 0.95) 20%, rgba(255, 243, 210, 1) 50%, rgba(255, 224, 150, 0.95) 80%, transparent);
+    box-shadow: 0 0 28px rgba(242, 167, 27, 0.55), 0 12px 60px rgba(242, 167, 27, 0.25);
+    backface-visibility: hidden;
+  }
+
+  /* Wall Framed Photos (Left & Right Gallery Corridor) */
+  .wall-item {
+    position: absolute;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+  }
+  .photo-frame {
+    position: relative;
+    background: #f4efe6;
+    padding: 14px;
+    border-radius: 4px;
+    box-shadow:
+      0 26px 70px rgba(0, 0, 0, 0.88),
+      0 0 0 1.5px rgba(242, 167, 27, 0.55),
+      inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  }
+  .photo-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 1px;
+  }
+  .wall-caption {
+    margin-top: 14px;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: rgba(242, 220, 178, 0.82);
+    text-align: center;
+    text-shadow: 0 4px 14px rgba(0, 0, 0, 0.95);
+    white-space: nowrap;
+  }
+  .wall-caption .cap-dot {
+    color: #f2a71b;
+    margin: 0 8px;
+  }
+
+  /* Center Hero Pop-out Frames (Zoom from vanishing point & glide upward past camera!) */
+  .hero-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 12;
+  }
+  .hero-card {
+    position: absolute;
+    left: 50%;
+    top: 49%;
+    transform-origin: center center;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .hero-card .photo-frame {
+    background: #f7f3eb;
+    padding: 18px;
+    border-radius: 6px;
+    box-shadow:
+      0 38px 96px rgba(0, 0, 0, 0.92),
+      0 0 42px rgba(242, 167, 27, 0.22),
+      0 0 0 2px rgba(242, 167, 27, 0.72);
+  }
+  .hero-label {
+    position: absolute;
+    left: 22px;
+    bottom: -44px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #f2a71b;
+    text-shadow: 0 4px 16px rgba(0, 0, 0, 0.95);
+    white-space: nowrap;
+  }
+
+  /* Finale Full-Stage Reveal (matching Space Gallery ending!) */
+  .finale-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 16;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .finale-bg-blur {
+    position: absolute;
+    inset: -30px;
+    background-size: cover;
+    background-position: center;
+    filter: blur(26px) brightness(0.32) saturate(1.1);
+    transform: scale(1.08);
+  }
+  .finale-card-wrap {
+    position: relative;
+    z-index: 3;
+    transform-origin: center center;
+  }
+  .finale-card-wrap .photo-frame {
+    background: #f7f3eb;
+    padding: 18px;
+    border-radius: 10px;
+    box-shadow:
+      0 42px 110px rgba(0, 0, 0, 0.92),
+      0 0 60px rgba(242, 167, 27, 0.28),
+      0 0 0 2.5px rgba(242, 167, 27, 0.82);
+  }
+  .finale-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.08) 32%, rgba(0,0,0,0.18) 62%, rgba(0,0,0,0.88) 100%);
+    z-index: 4;
+  }
+  .finale-title-box {
+    position: absolute;
+    left: 60px;
+    right: 60px;
+    bottom: 122px;
+    z-index: 6;
+    text-align: center;
+  }
+  .finale-title {
+    font-size: 62px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    text-indent: 0.14em;
+    color: #ffffff;
+    text-shadow: 0 8px 34px rgba(0, 0, 0, 0.92), 0 0 28px rgba(242, 167, 27, 0.35);
+    margin-bottom: 14px;
+  }
+  .finale-title .gold {
+    color: #f2a71b;
+  }
+  .finale-sub {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.32em;
+    text-indent: 0.32em;
+    color: rgba(242, 198, 114, 0.88);
+    text-transform: uppercase;
+  }
+
+  /* Inner Gallery Archive Header (ROOM 04 · DIET ARCHIVE & 01 / 18) */
+  .gallery-sub-hud {
+    position: absolute;
+    top: 118px;
+    left: 56px;
+    right: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 20px;
+    letter-spacing: 0.22em;
+    color: rgba(242, 196, 110, 0.68);
+    z-index: 20;
+    pointer-events: none;
+  }
+  .gallery-sub-hud .counter {
+    color: #f2a71b;
+    font-weight: 700;
+  }
+
+  /* Camera Viewfinder Outer Chrome (exact match to Shots 1, 2 v2, 5 v2) */
+  .vf-frame-corners {
+    position: absolute;
+    inset: 24px;
+    pointer-events: none;
+    z-index: 25;
+  }
+  .vf-corner {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    border-color: #f2a71b;
+    border-style: solid;
+    border-width: 0;
+  }
+  .vf-corner.tl { top: 0; left: 0; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 6px; }
+  .vf-corner.tr { top: 0; right: 0; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 6px; }
+  .vf-corner.bl { bottom: 0; left: 0; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 6px; }
+  .vf-corner.br { bottom: 0; right: 0; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 6px; }
+
+  .vf-top-hud {
+    position: absolute;
+    top: 38px;
+    left: 56px;
+    right: 56px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 24;
+  }
+  .rec-pill {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(10, 12, 16, 0.78);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+  }
+  .rec-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #ff3b30;
+    box-shadow: 0 0 14px #ff3b30;
+  }
+  .mode-wrap { perspective: 600px; }
+  .mode-pill {
+    padding: 8px 34px;
+    border-radius: 12px;
+    border: 2.5px solid #f2a71b;
+    background: rgba(242, 167, 27, 0.14);
+    color: #f2a71b;
+    font-size: 31px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-indent: 0.16em;
+    box-shadow: 0 0 24px rgba(242, 167, 27, 0.24);
+    transform-origin: center top;
+  }
+  .chapter-tag {
+    padding: 8px 20px;
+    border-radius: 10px;
+    background: rgba(10, 12, 16, 0.78);
+    border: 1.5px solid rgba(242, 167, 27, 0.42);
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .vf-bottom-hud {
+    position: absolute;
+    bottom: 30px;
+    left: 56px;
+    right: 56px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 21px;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.52);
+    z-index: 24;
+  }
+  .vf-bottom-hud .gold-txt { color: #f2a71b; font-weight: 700; }
+  .battery-icon { display: inline-flex; align-items: center; gap: 8px; }
+  .bat-box {
+    width: 34px; height: 16px;
+    border: 2px solid rgba(242, 167, 27, 0.8);
+    border-radius: 3px; padding: 2px;
+    display: flex; align-items: center;
+  }
+  .bat-fill { width: 84%; height: 100%; background: #f2a71b; }
+
+  /* Mechanical Shutter */
+  .shutter-top, .shutter-bot {
+    position: absolute; left: 0; right: 0; height: 50%;
+    background: #000000; z-index: 40; pointer-events: none;
+  }
+  .shutter-top { top: 0; border-bottom: 3px solid #f2a71b; }
+  .shutter-bot { bottom: 0; border-top: 3px solid #f2a71b; }
+  .shutter-flash {
+    position: absolute; inset: 0; background: #fff6dc;
+    opacity: 0; z-index: 39; pointer-events: none;
+  }
+
+  /* Bottom 9:16 Kit-2 Capsule Subtitle */
+  .subtitle-zone {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 1646px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    z-index: 30;
+  }
+  .capsule-sub {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 38px;
+    border-radius: 999px;
+    background: rgba(14, 19, 30, 0.94);
+    border: 2px solid rgba(242, 167, 27, 0.52);
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.65),
+      0 0 24px rgba(242, 167, 27, 0.14);
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #f2f4f8;
+    white-space: nowrap;
+  }
+  .capsule-sub .hl {
+    color: #f2a71b;
+    font-weight: 900;
+    margin: 0 4px;
+    text-shadow: 0 0 18px rgba(242, 167, 27, 0.45);
+  }
+  .progress-track {
+    width: 420px; height: 5px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12); overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #f2a71b, #ffe082);
+    border-radius: 999px;
+  }
+</style>
+</head>
+<body>
+<div class="canvas-9x16">
+  <!-- Top 9:16 Series Header -->
+  <div class="series-top-bar">
+    <div class="series-tag">
+      <span class="dot"></span>
+      <span>渡川～ · 瘦子干净增肌 14 个月实录</span>
+    </div>
+    <span class="ep-code">EP01 // 9:16</span>
+  </div>
+
+  <!-- Core 1080x1440 Black-Gold Viewfinder Stage -->
+  <div class="vf-stage">
+    <div class="gallery-ambient"></div>
+
+    <!-- Subtle architectural perspective floor/ceiling lines -->
+    <svg class="corridor-lines" viewBox="0 0 1080 1440" xmlns="http://www.w3.org/2000/svg">
+      <!-- Vanishing point at (540, 690) -->
+      <line x1="0" y1="150" x2="540" y2="690" stroke="rgba(242,167,27,0.11)" stroke-width="1.2"/>
+      <line x1="1080" y1="150" x2="540" y2="690" stroke="rgba(242,167,27,0.11)" stroke-width="1.2"/>
+      <line x1="0" y1="1290" x2="540" y2="690" stroke="rgba(242,167,27,0.14)" stroke-width="1.2"/>
+      <line x1="1080" y1="1290" x2="540" y2="690" stroke="rgba(242,167,27,0.14)" stroke-width="1.2"/>
+      <!-- Subtle horizontal floor planks near bottom -->
+      <g id="floorPlanks" opacity="0.18">
+        <line x1="210" y1="880" x2="870" y2="880" stroke="rgba(242,167,27,0.28)" stroke-width="1"/>
+        <line x1="140" y1="960" x2="940" y2="960" stroke="rgba(242,167,27,0.26)" stroke-width="1"/>
+        <line x1="60" y1="1060" x2="1020" y2="1060" stroke="rgba(242,167,27,0.24)" stroke-width="1"/>
+        <line x1="0" y1="1185" x2="1080" y2="1185" stroke="rgba(242,167,27,0.22)" stroke-width="1"/>
+      </g>
+    </svg>
+
+    <!-- 3D Corridor Container -->
+    <div class="scene-3d" id="scene3d">
+      <div class="world-3d" id="world3d"></div>
+    </div>
+
+    <!-- Center Hero Zoom-and-Rise Layer -->
+    <div class="hero-layer" id="heroLayer"></div>
+
+    <!-- Finale Full-Stage Reveal -->
+    <div class="finale-layer" id="finaleLayer">
+      <div class="finale-bg-blur" id="finaleBgBlur"></div>
+      <div class="finale-card-wrap" id="finaleCardWrap">
+        <div class="photo-frame" id="finaleFrame">
+          <img id="finaleImg" src="" alt="" />
+        </div>
+      </div>
+      <div class="finale-scrim"></div>
+      <div class="finale-title-box" id="finaleTitleBox">
+        <div class="finale-title">真实饮食 · <span class="gold">不用苦行</span></div>
+        <div class="finale-sub">REAL DIET ARCHIVE · 18 MEALS</div>
+      </div>
+    </div>
+
+    <!-- Gallery Sub HUD -->
+    <div class="gallery-sub-hud" id="gallerySubHud">
+      <span>ROOM 04 · DIET ARCHIVE</span>
+      <span class="counter" id="galleryCounter">01 / 18</span>
+    </div>
+
+    <!-- Viewfinder Chrome -->
+    <div class="vf-frame-corners" id="vfCorners">
+      <div class="vf-corner tl"></div>
+      <div class="vf-corner tr"></div>
+      <div class="vf-corner bl"></div>
+      <div class="vf-corner br"></div>
+    </div>
+
+    <div class="vf-top-hud">
+      <div class="rec-pill">
+        <span class="rec-dot" id="recDot"></span>
+        <span id="recText">REC 00:19</span>
+      </div>
+      <div class="mode-wrap">
+        <div class="mode-pill" id="modePill">连拍</div>
+      </div>
+      <div class="chapter-tag">真实饮食</div>
+    </div>
+
+    <div class="vf-bottom-hud">
+      <span>ISO <span class="gold-txt">200</span> · F<span class="gold-txt">1.8</span> · 1/125</span>
+      <span>GALLERY · 18 SHOTS</span>
+      <span class="battery-icon">
+        <span>84%</span>
+        <span class="bat-box"><span class="bat-fill"></span></span>
+      </span>
+    </div>
+
+    <div class="shutter-flash" id="shutterFlash"></div>
+    <div class="shutter-top" id="shutterTop"></div>
+    <div class="shutter-bot" id="shutterBot"></div>
+  </div>
+
+  <!-- Bottom 9:16 Kit-2 Capsule Subtitle -->
+  <div class="subtitle-zone">
+    <div class="capsule-sub" id="capsuleSub"></div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+  const easeOutQuint = t => 1 - Math.pow(1 - clamp(t), 5);
+  const easeInOutCubic = t => {
+    const x = clamp(t);
+    return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  };
+  const easeOutBack = (t, s = 1.5) => {
+    const x = clamp(t) - 1;
+    return 1 + (s + 1) * x * x * x + s * x * x;
+  };
+
+  let CFG = null;
+  let WALL_NODES = [];
+  let LIGHT_NODES = [];
+  let HERO_NODES = [];
+
+  // Compute natural aspect-preserving frame box inside corridor (zero distortion!)
+  function computeWallSize(w, h) {
+    const ar = w / h;
+    if (ar >= 1.15) {
+      // Landscape photo -> crisp horizontal museum frame
+      const fw = 540;
+      const fh = Math.round(fw / Math.min(ar, 1.78));
+      return { fw, fh };
+    } else if (ar <= 0.85) {
+      // Portrait photo -> tall vertical museum frame
+      const fh = 500;
+      const fw = Math.round(fh * Math.max(ar, 0.5625));
+      return { fw, fh };
+    } else {
+      // Near-square photo
+      return { fw: 440, fh: Math.round(440 / ar) };
+    }
+  }
+
+  function computeHeroSize(w, h) {
+    const ar = w / h;
+    if (ar >= 1.15) {
+      const fw = 810;
+      const fh = Math.round(fw / Math.min(ar, 1.78));
+      return { fw, fh };
+    } else if (ar <= 0.85) {
+      const fh = 760;
+      const fw = Math.round(fh * Math.max(ar, 0.5625));
+      return { fw, fh };
+    } else {
+      const fw = 680;
+      const fh = Math.round(fw / ar);
+      return { fw, fh };
+    }
+  }
+
+  window.initGallery = function(cfg) {
+    CFG = cfg;
+    const world = document.getElementById("world3d");
+    const heroLayer = document.getElementById("heroLayer");
+    world.innerHTML = "";
+    heroLayer.innerHTML = "";
+    WALL_NODES = [];
+    LIGHT_NODES = [];
+    HERO_NODES = [];
+
+    // 1. Ceiling linear gold light bars every 680px along Z
+    for (let i = 0; i < 16; i++) {
+      const el = document.createElement("div");
+      el.className = "ceiling-light";
+      const z0 = -100 - i * 680;
+      world.appendChild(el);
+      LIGHT_NODES.push({ el, z0 });
+    }
+
+    // 2. All 18 food photos placed alternating Left / Right along corridor depth
+    const spacingZ = 470;
+    cfg.photos.forEach((p, idx) => {
+      const side = idx % 2 === 0 ? -1 : 1; // -1 = left wall, +1 = right wall
+      const { fw, fh } = computeWallSize(p.w, p.h);
+      const z0 = -280 - idx * spacingZ;
+      const xPos = side * 440; // tuned cleanly for 1080px 9:16 portrait corridor
+      const yOffset = (idx % 3 === 1) ? -22 : (idx % 3 === 2 ? 18 : 0);
+
+      const wrap = document.createElement("div");
+      wrap.className = "wall-item";
+      wrap.style.width = `${fw}px`;
+      wrap.style.left = `${-fw / 2}px`;
+      wrap.style.top = `${-fh / 2 + yOffset}px`;
+
+      wrap.innerHTML = `
+        <div class="photo-frame" style="width:${fw}px;height:${fh}px;">
+          <img src="${p.uri}" alt="" />
+        </div>
+        <div class="wall-caption">${p.tag}<span class="cap-dot">·</span>${p.name}</div>
+      `;
+      world.appendChild(wrap);
+      WALL_NODES.push({ el: wrap, side, xPos, z0, idx });
+    });
+
+    // 3. Center Hero Zoom-and-Rise Cards (signature Space Gallery move!)
+    cfg.heroes.forEach((hSpec, i) => {
+      const p = cfg.photos[hSpec.photoIdx];
+      const { fw, fh } = computeHeroSize(p.w, p.h);
+      const card = document.createElement("div");
+      card.className = "hero-card";
+      card.style.width = `${fw}px`;
+      card.style.marginLeft = `${-fw / 2}px`;
+      card.style.marginTop = `${-fh / 2}px`;
+      card.innerHTML = `
+        <div class="photo-frame" style="width:${fw}px;height:${fh}px;">
+          <img src="${p.uri}" alt="" />
+        </div>
+        <div class="hero-label">NO.${String(hSpec.photoIdx + 1).padStart(2, "0")} · ${p.name}</div>
+      `;
+      heroLayer.appendChild(card);
+      HERO_NODES.push({ el: card, ...hSpec });
+    });
+
+    // 4. Finale Setup (preserve natural aspect ratio inside full 1080x1440 stage!)
+    const fin = cfg.photos[cfg.finaleIdx];
+    document.getElementById("finaleImg").src = fin.uri;
+    document.getElementById("finaleBgBlur").style.backgroundImage = `url("${fin.uri}")`;
+    const fFrame = document.getElementById("finaleFrame");
+    const ar = fin.w / fin.h;
+    if (ar <= 1.0) {
+      const fh = 960;
+      const fw = Math.round(fh * ar);
+      fFrame.style.width = `${fw}px`;
+      fFrame.style.height = `${fh}px`;
+    } else {
+      const fw = 920;
+      const fh = Math.round(fw / ar);
+      fFrame.style.width = `${fw}px`;
+      fFrame.style.height = `${fh}px`;
+    }
+  };
+
+  window.renderAt = function(t) {
+    const dur = CFG.durationSeconds;
+    const finaleStart = CFG.finaleStart; // 8.1s
+
+    // 1. Opening Shutter (0.0 -> 0.30s)
+    const shP = easeOutQuint(t / 0.30);
+    document.getElementById("shutterTop").style.transform = `translateY(${-shP * 102}%)`;
+    document.getElementById("shutterBot").style.transform = `translateY(${shP * 102}%)`;
+    const flash = t < 0.07 ? (t / 0.07) * 0.42 : clamp(1 - (t - 0.07) / 0.18) * 0.42;
+    document.getElementById("shutterFlash").style.opacity = flash.toFixed(3);
+
+    // 2. Viewfinder Corners + Mode Pill + REC Timer
+    const corP = easeOutBack(t / 0.44, 1.3);
+    document.getElementById("vfCorners").style.transform = `scale(${(1.06 - 0.06 * corP).toFixed(4)})`;
+
+    const modeP = easeOutBack((t - 0.12) / 0.40, 1.4);
+    document.getElementById("modePill").style.transform = `rotateX(${((1 - modeP) * -82).toFixed(2)}deg)`;
+    document.getElementById("modePill").style.opacity = clamp((t - 0.10) / 0.16).toFixed(3);
+
+    const recSec = Math.floor(CFG.recStart + t);
+    const mm = String(Math.floor(recSec / 60)).padStart(2, "0");
+    const ss = String(recSec % 60).padStart(2, "0");
+    document.getElementById("recText").textContent = `REC ${mm}:${ss}`;
+    document.getElementById("recDot").style.opacity = (Math.sin(t * Math.PI * 2.2) * 0.38 + 0.62).toFixed(3);
+
+    // 3. Camera Flight along Z Corridor (smooth S-curve cruise across all 18 photos!)
+    const travelProgress = clamp(t / (finaleStart + 0.35));
+    // Total travel covers all 18 wall items (~8350px)
+    const camZ = travelProgress * 8250;
+    const camSwayX = Math.sin(t * 1.15) * 18;
+    const camSwayY = Math.cos(t * 0.85) * 10;
+
+    // Update live archive counter (01/18 -> 18/18)
+    const currentIdx = Math.min(18, Math.max(1, Math.floor(travelProgress * 18) + 1));
+    document.getElementById("galleryCounter").textContent = `${String(currentIdx).padStart(2, "0")} / 18`;
+
+    // Position ceiling lights
+    LIGHT_NODES.forEach(ln => {
+      const z = ln.z0 + camZ;
+      if (z > 620 || z < -5200) {
+        ln.el.style.opacity = "0";
+      } else {
+        const distFade = clamp(1 - Math.abs(z + 900) / 3600);
+        const nearFade = z > 220 ? clamp(1 - (z - 220) / 380) : 1;
+        ln.el.style.opacity = (distFade * nearFade * 0.85).toFixed(3);
+        ln.el.style.transform = `translate3d(${camSwayX.toFixed(1)}px, ${camSwayY.toFixed(1)}px, ${z.toFixed(1)}px)`;
+      }
+    });
+
+    // Position all 18 wall-mounted food frames in 3D space
+    const corridorFadeOut = t > finaleStart ? clamp(1 - (t - finaleStart) / 0.55) : 1;
+    WALL_NODES.forEach(wn => {
+      const z = wn.z0 + camZ;
+      if (z > 650 || z < -4600 || corridorFadeOut <= 0.001) {
+        wn.el.style.opacity = "0";
+      } else {
+        const farFade = clamp((z + 4500) / 1400);
+        const nearFade = z > 260 ? clamp(1 - (z - 260) / 360) : 1;
+        const rotY = wn.side === -1 ? 56 : -56;
+        // Subtle brightness lift as card approaches viewer
+        const op = farFade * nearFade * corridorFadeOut;
+        wn.el.style.opacity = op.toFixed(3);
+        wn.el.style.transform =
+          `translate3d(${(wn.xPos + camSwayX).toFixed(1)}px, ${camSwayY.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY}deg)`;
+      }
+    });
+
+    // 4. Center Hero Zoom-and-Rise Transitions (exact Space Gallery signature!)
+    HERO_NODES.forEach(hn => {
+      const lt = t - hn.start;
+      const hDur = hn.dur;
+      if (lt < 0 || lt > hDur || corridorFadeOut <= 0.001) {
+        hn.el.style.opacity = "0";
+      } else {
+        const u = lt / hDur; // 0 -> 1
+        // Phase A (0 -> 0.42): Emerge from vanishing point (scale 0.16 -> 0.96, y slightly below -> center)
+        // Phase B (0.42 -> 0.66): Hero glide / showcase (scale 0.96 -> 1.06, slight float upward)
+        // Phase C (0.66 -> 1.0): Sweep UP & OVER camera (y: 0 -> -980px, scale 1.06 -> 1.28, fade out)
+        let sc, ty, op, rotX;
+        if (u < 0.42) {
+          const p = easeOutCubic(u / 0.42);
+          sc = 0.16 + 0.80 * p;
+          ty = 38 * (1 - p);
+          op = clamp(u / 0.14);
+          rotX = 8 * (1 - p);
+        } else if (u < 0.68) {
+          const p = (u - 0.42) / 0.26;
+          sc = 0.96 + 0.09 * p;
+          ty = -32 * p;
+          op = 1;
+          rotX = 0;
+        } else {
+          const p = easeInOutCubic((u - 0.68) / 0.32);
+          sc = 1.05 + 0.28 * p;
+          ty = -32 - 960 * p;
+          op = clamp(1 - Math.max(0, (p - 0.48) / 0.52));
+          rotX = -10 * p;
+        }
+        hn.el.style.opacity = (op * corridorFadeOut).toFixed(3);
+        hn.el.style.transform = `translate3d(0px, ${ty.toFixed(1)}px, 0px) scale(${sc.toFixed(4)}) perspective(900px) rotateX(${rotX.toFixed(2)}deg)`;
+      }
+    });
+
+    // 5. Finale Reveal (8.1s -> 10.0s)
+    const finLayer = document.getElementById("finaleLayer");
+    if (t < finaleStart) {
+      finLayer.style.opacity = "0";
+    } else {
+      const fT = t - finaleStart;
+      const fP = easeOutQuint(fT / 0.85);
+      finLayer.style.opacity = clamp(fT / 0.42).toFixed(3);
+      const finCard = document.getElementById("finaleCardWrap");
+      const finScale = 0.52 + 0.48 * fP + 0.03 * clamp((fT - 0.85) / 1.1);
+      const finY = -36 + 24 * (1 - fP);
+      finCard.style.transform = `translateY(${finY.toFixed(1)}px) scale(${finScale.toFixed(4)})`;
+
+      const tb = document.getElementById("finaleTitleBox");
+      const tbP = easeOutCubic((fT - 0.28) / 0.48);
+      tb.style.opacity = tbP.toFixed(3);
+      tb.style.transform = `translateY(${((1 - tbP) * 28).toFixed(1)}px)`;
+    }
+
+    // 6. Bottom Kit-2 Capsule Subtitle
+    const subEl = document.getElementById("capsuleSub");
+    const activeSub = (CFG.subtitles || []).find(s => t >= s.start && t < s.end)
+      || (CFG.subtitles || [])[CFG.subtitles.length - 1];
+    if (activeSub) {
+      const subP = easeOutBack((t - activeSub.start) / 0.24, 1.3);
+      subEl.innerHTML = activeSub.html;
+      subEl.style.opacity = clamp((t - activeSub.start) / 0.12).toFixed(3);
+      subEl.style.transform = `translateY(${((1 - subP) * 14).toFixed(2)}px) scale(${(0.95 + 0.05 * subP).toFixed(4)})`;
+    }
+
+    document.getElementById("progressFill").style.width = `${(clamp(t / dur) * 100).toFixed(2)}%`;
+  };
+</script>
+</body>
+</html>

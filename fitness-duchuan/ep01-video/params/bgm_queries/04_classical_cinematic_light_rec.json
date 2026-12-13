@@ -1,0 +1,149 @@
+{
+  "profile": "motiongit.music-recommendation/1",
+  "credits": 0,
+  "billing": {
+    "recommend_credits": 0,
+    "download_credits": 0,
+    "paid_generation": false
+  },
+  "source_status": "verified",
+  "package_source": {
+    "downloadId": "354c5cfc-4834-4050-b901-d3600d08c568",
+    "receiptSha256": "c7f74ca2679c8d5e17f52cfd4940d3e3fd41b882c677b08f187a4da569bbfa01",
+    "recipientAccountId": 8837,
+    "apiKeyId": 8861,
+    "authorAccountId": 292,
+    "templateId": 1265,
+    "releaseId": 1512,
+    "releaseArchiveSha256": "0ec8df898253f2d616bd6dcd448d76039786cf6abbb55241c7bb5f92a53cb666",
+    "descriptorSha256": null,
+    "templateVersion": "1.0.0"
+  },
+  "track": {
+    "rights_policy": "verified-license",
+    "kind": "music",
+    "provider": "licensed",
+    "source_asset_id": "cc0-pretty",
+    "title": "Pretty",
+    "title_zh": "美好日常",
+    "source_url": "https://opengameart.org/content/pretty",
+    "preview": "/api/v1/music/cc0-pretty?mode=preview",
+    "preview_sha256": "5302dd6d8d76d47f1ffb35a738cdf7c3d2874d1dea560cb2db6a5e27e08b0826",
+    "preview_bytes": 477770,
+    "preview_duration_ms": 29800,
+    "actual_specs": {
+      "duration_ms": 113660,
+      "sample_rate": 44100,
+      "channels": 2
+    },
+    "license": {
+      "license_id": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "commercial_use": "allowed",
+      "adaptation": "allowed",
+      "standalone_redistribution": "allowed",
+      "attribution_required": false,
+      "evidence": "Author-uploaded source page lists CC0 1.0; Verified 2026-10-09; source: https://opengameart.org/content/pretty",
+      "verified_at": 1791521319
+    },
+    "attribution": "Alex McCulloch / OpenGameArt (CC0-1.0)",
+    "allowed_actions": [
+      "select",
+      "view_source",
+      "preview"
+    ],
+    "mime": "audio/mpeg",
+    "sha256": "3b34d7c77691782282ce18af73e15e38c885ea3b16d2072a3089f36dfad854ba",
+    "bytes": 2274786,
+    "music": {
+      "types": [
+        "upbeat",
+        "talking-head"
+      ],
+      "moods": [
+        "warm",
+        "bright"
+      ],
+      "genres": [
+        "acoustic",
+        "jazz"
+      ],
+      "tags": [
+        "爵士",
+        "日常",
+        "轻快",
+        "upbeat",
+        "口播",
+        "讲解",
+        "voiceover",
+        "温暖",
+        "warm",
+        "明亮",
+        "bright",
+        "原声",
+        "acoustic",
+        "jazz"
+      ],
+      "loopable": null,
+      "bpm": null,
+      "classification_source": "Source descriptions and MotionGit editorial taxonomy v2; volume metrics measured by FFmpeg",
+      "vocals": "unknown",
+      "energy": "low",
+      "voiceover": "preferred",
+      "instruments": [],
+      "rhythm": "melodic",
+      "annotation_version": "motiongit.music-tags/2",
+      "audio_analysis": {
+        "method": "ffmpeg-volumedetect-30s-v1",
+        "sample_window_seconds": 30,
+        "window_start_seconds": 15,
+        "mean_volume_dbfs": -18,
+        "peak_volume_dbfs": -1.5
+      }
+    },
+    "id": "cc0-pretty",
+    "duration_s": 113.66,
+    "cost_credits": 0,
+    "preview_cost_credits": 0,
+    "download": "/api/v1/music/cc0-pretty?mode=download",
+    "source_ref": "src_bf29015037db49e7a0bbb962dfc30e1e",
+    "expires_at": 1796111995
+  },
+  "fit": {
+    "target_duration_s": 42,
+    "track_duration_s": 113.66,
+    "mode": "trim",
+    "repeat_count": 1,
+    "loop_allowed": false
+  },
+  "matching": {
+    "method": "local-catalog-tags-v2",
+    "types": [
+      "talking-head",
+      "upbeat"
+    ],
+    "moods": [
+      "bright"
+    ],
+    "genres": [
+      "acoustic"
+    ],
+    "instruments": [],
+    "excluded": {
+      "types": [],
+      "moods": [],
+      "genres": [],
+      "instruments": []
+    },
+    "fallback": false,
+    "reasons": [
+      "Catalog type matches: talking-head",
+      "Catalog type matches: upbeat",
+      "Catalog mood matches: bright",
+      "Catalog genre matches: acoustic",
+      "Script or style matches curated catalog tags.",
+      "Full track covers the requested duration."
+    ],
+    "language": "zh-CN"
+  }
+}

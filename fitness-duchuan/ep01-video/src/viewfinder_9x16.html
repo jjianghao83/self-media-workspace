@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>EP01 Viewfinder Black-Gold 9:16</title>
+<style>
+  @font-face {
+    font-family: "NotoSansSC";
+    src: local("Noto Sans SC"), url("file:///C:/Windows/Fonts/NotoSansSC-VF.ttf") format("truetype");
+    font-weight: 100 900;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #070b12;
+    font-family: "NotoSansSC", "Microsoft YaHei", "SimHei", sans-serif;
+    color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .canvas-9x16 {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    background: #070b12;
+    overflow: hidden;
+  }
+
+  /* Subtle ambient glow in outer 9:16 bars */
+  .outer-glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 24% at 50% 9%, rgba(242, 167, 27, 0.08), transparent 70%),
+      radial-gradient(ellipse 75% 24% at 50% 91%, rgba(242, 167, 27, 0.07), transparent 70%);
+    pointer-events: none;
+  }
+
+  /* Top 9:16 series header (y: 0..170, safe below status bar) */
+  .series-top-bar {
+    position: absolute;
+    top: 96px;
+    left: 54px;
+    right: 54px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    opacity: 0.72;
+    font-size: 22px;
+    letter-spacing: 0.14em;
+    color: rgba(242, 167, 27, 0.85);
+    font-weight: 600;
+  }
+  .series-top-bar .series-tag {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .series-top-bar .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f2a71b;
+    box-shadow: 0 0 10px #f2a71b;
+  }
+  .series-top-bar .ep-code {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 20px;
+    color: rgba(255, 255, 255, 0.55);
+    letter-spacing: 0.18em;
+  }
+
+  /* Core 3:4 (1080x1440) Viewfinder Stage positioned cleanly at y=164 */
+  .vf-stage {
+    position: absolute;
+    left: 0;
+    top: 164px;
+    width: 1080px;
+    height: 1440px;
+    background: #070b12;
+    overflow: hidden;
+    border-top: 1.5px solid rgba(242, 167, 27, 0.34);
+    border-bottom: 1.5px solid rgba(242, 167, 27, 0.34);
+  }
+
+  /* Pure black mode */
+  .canvas-9x16.pure-black,
+  .canvas-9x16.pure-black .vf-stage {
+    background: #000000;
+  }
+  .canvas-9x16.pure-black .outer-glow {
+    display: none;
+  }
+
+  /* Empty media slot (pure black viewfinder window ready for user media) */
+  .subject-frame.empty-slot {
+    background: #000000;
+  }
+  .subject-frame.empty-slot .subject-media,
+  .subject-frame.empty-slot .subject-vignette {
+    display: none;
+  }
+  .slot-crosshair {
+    display: none;
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .subject-frame.empty-slot .slot-crosshair {
+    display: flex;
+  }
+
+  /* Gold Stage Backdrop (Shot 2) */
+  .vf-stage.gold-stage {
+    background:
+      radial-gradient(circle at 74% 34%, rgba(255, 214, 102, 0.36) 0%, rgba(242, 167, 27, 0.18) 38%, rgba(22, 15, 5, 0.96) 86%),
+      linear-gradient(155deg, #2b1d07 0%, #150e04 45%, #090b10 100%);
+  }
+
+  .gold-stage-panel {
+    display: none;
+    position: absolute;
+    left: 38px;
+    top: 128px;
+    right: 38px;
+    bottom: 112px;
+    border-radius: 30px;
+    background: linear-gradient(145deg, rgba(242, 167, 27, 0.94) 0%, rgba(217, 138, 12, 0.90) 52%, rgba(168, 96, 6, 0.92) 100%);
+    box-shadow:
+      0 24px 70px rgba(242, 167, 27, 0.25),
+      inset 0 2px 0 rgba(255, 245, 200, 0.55),
+      inset 0 -2px 0 rgba(70, 38, 0, 0.5);
+    overflow: hidden;
+  }
+  .vf-stage.gold-stage .gold-stage-panel {
+    display: block;
+  }
+  .gold-stage-grid {
+    position: absolute;
+    inset: -60px;
+    background-image:
+      linear-gradient(to right, rgba(7, 11, 18, 0.11) 1.5px, transparent 1.5px),
+      linear-gradient(to bottom, rgba(7, 11, 18, 0.11) 1.5px, transparent 1.5px);
+    background-size: 48px 48px;
+  }
+  .gold-stage-sweep {
+    position: absolute;
+    top: -30%;
+    left: -50%;
+    width: 45%;
+    height: 160%;
+    background: linear-gradient(90deg, transparent, rgba(255, 250, 224, 0.34), transparent);
+    transform: rotate(22deg);
+    pointer-events: none;
+  }
+
+  /* Animated SVG texture layer */
+  .bg-texture {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Camera Viewfinder Outer Corner Brackets */
+  .vf-frame-corners {
+    position: absolute;
+    inset: 24px;
+    pointer-events: none;
+    z-index: 25;
+  }
+  .vf-corner {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    border-color: #f2a71b;
+    border-style: solid;
+    border-width: 0;
+  }
+  .vf-corner.tl { top: 0; left: 0; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 6px; }
+  .vf-corner.tr { top: 0; right: 0; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 6px; }
+  .vf-corner.bl { bottom: 0; left: 0; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 6px; }
+  .vf-corner.br { bottom: 0; right: 0; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 6px; }
+
+  /* Top Camera HUD inside 3:4 stage */
+  .vf-top-hud {
+    position: absolute;
+    top: 42px;
+    left: 56px;
+    right: 56px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+  }
+
+  .rec-pill {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(7, 11, 18, 0.72);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+  }
+  .rec-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ff3b30;
+    box-shadow: 0 0 14px #ff3b30;
+  }
+
+  .mode-wrap {
+    perspective: 600px;
+  }
+  .mode-pill {
+    padding: 9px 34px;
+    border-radius: 12px;
+    border: 2.5px solid #f2a71b;
+    background: rgba(242, 167, 27, 0.15);
+    color: #f2a71b;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-indent: 0.16em;
+    box-shadow: 0 0 24px rgba(242, 167, 27, 0.24);
+    transform-origin: center top;
+  }
+
+  .chapter-tag {
+    padding: 9px 20px;
+    border-radius: 10px;
+    background: rgba(7, 11, 18, 0.72);
+    border: 1.5px solid rgba(242, 167, 27, 0.42);
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  /* Bottom Camera Telemetry inside 3:4 stage */
+  .vf-bottom-hud {
+    position: absolute;
+    bottom: 36px;
+    left: 56px;
+    right: 56px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 21px;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.48);
+    z-index: 20;
+  }
+  .vf-bottom-hud .gold-txt {
+    color: #f2a71b;
+    font-weight: 700;
+  }
+  .battery-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bat-box {
+    width: 34px;
+    height: 16px;
+    border: 2px solid rgba(242, 167, 27, 0.8);
+    border-radius: 3px;
+    padding: 2px;
+    display: flex;
+    align-items: center;
+  }
+  .bat-fill {
+    width: 82%;
+    height: 100%;
+    background: #f2a71b;
+  }
+
+  /* Subject Media Frame (Matches exact guide.json coordinates!) */
+  .subject-frame {
+    position: absolute;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 3px solid #f2a71b;
+    background: #0b1019;
+    box-shadow:
+      0 22px 60px rgba(0, 0, 0, 0.65),
+      0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+    z-index: 12;
+  }
+  .vf-stage.gold-stage .subject-frame {
+    border-color: #070b12;
+    box-shadow:
+      0 22px 54px rgba(0, 0, 0, 0.55),
+      0 0 0 3px rgba(255, 240, 195, 0.45);
+  }
+  .subject-media {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform-origin: center center;
+  }
+  .subject-vignette {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(7,11,18,0.12) 0%, transparent 25%, transparent 78%, rgba(7,11,18,0.42) 100%);
+    pointer-events: none;
+  }
+  /* Focus Reticle inside Subject Frame */
+  .focus-reticle {
+    position: absolute;
+    inset: 18px;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .fr-c {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-color: rgba(242, 167, 27, 0.92);
+    border-style: solid;
+    border-width: 0;
+  }
+  .fr-c.tl { top: 0; left: 0; border-top-width: 3px; border-left-width: 3px; }
+  .fr-c.tr { top: 0; right: 0; border-top-width: 3px; border-right-width: 3px; }
+  .fr-c.bl { bottom: 0; left: 0; border-bottom-width: 3px; border-left-width: 3px; }
+  .fr-c.br { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; }
+
+  .af-badge {
+    position: absolute;
+    bottom: 14px;
+    left: 16px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: rgba(7, 11, 18, 0.72);
+    border: 1px solid rgba(242, 167, 27, 0.6);
+    color: #f2a71b;
+    font-family: "Consolas", monospace;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    z-index: 6;
+  }
+
+  /* Layout 2: Left 3 Checklist / Contrast Cards */
+  .cards-col {
+    position: absolute;
+    left: 72px;
+    top: 170px;
+    width: 452px;
+    height: 588px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 28px;
+    z-index: 15;
+  }
+
+  .info-card {
+    position: relative;
+    width: 100%;
+    height: 158px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, rgba(11, 15, 24, 0.96) 0%, rgba(18, 24, 36, 0.94) 100%);
+    border: 2.5px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    opacity: 0;
+  }
+  .info-card.positive-active {
+    border-color: #ffffff;
+    background: linear-gradient(135deg, #0d1320 0%, #1d1609 100%);
+    box-shadow:
+      0 18px 42px rgba(0, 0, 0, 0.55),
+      0 0 28px rgba(242, 167, 27, 0.5);
+  }
+  .card-num {
+    position: absolute;
+    top: 14px;
+    left: 24px;
+    font-family: "Consolas", monospace;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: rgba(242, 167, 27, 0.65);
+  }
+  .card-text {
+    font-size: 46px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    color: #ffffff;
+    margin-top: 14px;
+    position: relative;
+    z-index: 2;
+    white-space: nowrap;
+  }
+  .card-mark-slot {
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 10px;
+    position: relative;
+    z-index: 4;
+  }
+  .strike-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .card-sheen {
+    position: absolute;
+    top: -40%;
+    left: -60%;
+    width: 45%;
+    height: 180%;
+    background: linear-gradient(90deg, transparent, rgba(255, 240, 180, 0.42), transparent);
+    transform: rotate(22deg);
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* Title Bar & Keyword & Stamp (Lower half of 3:4 viewfinder) */
+  .title-zone {
+    position: absolute;
+    left: 68px;
+    right: 68px;
+    top: 856px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 18;
+  }
+  .title-bar {
+    position: relative;
+    width: 100%;
+    min-height: 184px;
+    border-radius: 26px;
+    background: linear-gradient(135deg, rgba(9, 13, 21, 0.96) 0%, rgba(16, 22, 34, 0.95) 100%);
+    border: 2.5px solid rgba(242, 167, 27, 0.72);
+    box-shadow:
+      0 22px 54px rgba(0, 0, 0, 0.62),
+      inset 0 1px 0 rgba(255, 232, 160, 0.28);
+    padding: 34px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    transform-origin: center center;
+    opacity: 0;
+  }
+  .vf-stage.gold-stage .title-bar {
+    border-color: #070b12;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+  }
+  .title-eyebrow {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    color: rgba(242, 167, 27, 0.82);
+    text-transform: uppercase;
+  }
+  .title-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+  .title-white {
+    font-size: 52px;
+    font-weight: 800;
+    color: #f4f6fa;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .title-key-wrap {
+    position: relative;
+    display: inline-block;
+    transform-origin: center center;
+    opacity: 0;
+  }
+  .title-key {
+    font-size: 62px;
+    font-weight: 900;
+    background: linear-gradient(180deg, #ffe38a 0%, #f2a71b 60%, #d98208 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 16px rgba(242, 167, 27, 0.42));
+    white-space: nowrap;
+  }
+  .title-underline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 7px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #ffd86b, #f2a71b);
+    transform-origin: left center;
+    transform: scaleX(0);
+    box-shadow: 0 0 14px rgba(242, 167, 27, 0.7);
+  }
+
+  /* Red Tilted Seal Stamp */
+  .red-stamp {
+    position: absolute;
+    right: -14px;
+    bottom: -36px;
+    padding: 10px 26px;
+    border: 5px solid #ff3b30;
+    border-radius: 12px;
+    background: rgba(255, 59, 48, 0.14);
+    color: #ff3b30;
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-indent: 0.12em;
+    box-shadow:
+      0 0 0 2px rgba(255, 59, 48, 0.35) inset,
+      0 10px 26px rgba(255, 59, 48, 0.35);
+    transform-origin: center center;
+    opacity: 0;
+    z-index: 22;
+  }
+
+  /* CTA Pill (Shot 5) */
+  .cta-pill {
+    margin-top: 52px;
+    padding: 18px 34px;
+    border-radius: 999px;
+    background: rgba(242, 167, 27, 0.12);
+    border: 1.5px solid rgba(242, 167, 27, 0.48);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 28px;
+    font-weight: 700;
+    color: #f8e3b5;
+    letter-spacing: 0.05em;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+  }
+  .cta-pill .cta-accent {
+    color: #f2a71b;
+    font-weight: 900;
+  }
+
+  /* Mechanical Shutter Overlay */
+  .shutter-top, .shutter-bot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: #05070c;
+    z-index: 40;
+    pointer-events: none;
+  }
+  .shutter-top {
+    top: 0;
+    border-bottom: 3px solid #f2a71b;
+  }
+  .shutter-bot {
+    bottom: 0;
+    border-top: 3px solid #f2a71b;
+  }
+  .shutter-flash {
+    position: absolute;
+    inset: 0;
+    background: #fff6dc;
+    opacity: 0;
+    z-index: 39;
+    pointer-events: none;
+  }
+
+  /* Bottom 9:16 Kit-2 Style Capsule Subtitle Zone (y: 1625..1820) */
+  .subtitle-zone {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 1646px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    z-index: 30;
+  }
+  .capsule-sub {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 38px;
+    border-radius: 999px;
+    background: rgba(14, 19, 30, 0.94);
+    border: 2px solid rgba(242, 167, 27, 0.52);
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.65),
+      0 0 24px rgba(242, 167, 27, 0.14);
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #f2f4f8;
+    white-space: nowrap;
+  }
+  .capsule-sub .hl {
+    color: #f2a71b;
+    font-weight: 900;
+    margin: 0 4px;
+    text-shadow: 0 0 18px rgba(242, 167, 27, 0.45);
+  }
+  .progress-track {
+    width: 420px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f2a71b, #ffe082);
+    border-radius: 999px;
+  }
+</style>
+</head>
+<body>
+<div class="canvas-9x16" id="root">
+  <div class="outer-glow"></div>
+
+  <!-- Top 9:16 Safe Margin Header -->
+  <div class="series-top-bar">
+    <div class="series-tag">
+      <span class="dot"></span>
+      <span>渡川～ · 瘦子干净增肌 14 个月实录</span>
+    </div>
+    <span class="ep-code">EP01 // 9:16</span>
+  </div>
+
+  <!-- Core 1080x1440 Black-Gold Viewfinder Stage -->
+  <div class="vf-stage" id="vfStage">
+    <!-- Animated SVG Texture -->
+    <svg class="bg-texture" id="bgTexture" viewBox="0 0 1080 1440" xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <!-- Gold Stage Panel (Shot 2) -->
+    <div class="gold-stage-panel">
+      <div class="gold-stage-grid" id="goldGrid"></div>
+      <div class="gold-stage-sweep" id="goldSweep"></div>
+    </div>
+
+    <!-- Corner Brackets -->
+    <div class="vf-frame-corners" id="vfCorners">
+      <div class="vf-corner tl"></div>
+      <div class="vf-corner tr"></div>
+      <div class="vf-corner bl"></div>
+      <div class="vf-corner br"></div>
+    </div>
+
+    <!-- Top Camera HUD -->
+    <div class="vf-top-hud">
+      <div class="rec-pill">
+        <span class="rec-dot" id="recDot"></span>
+        <span id="recText">REC 00:00</span>
+      </div>
+      <div class="mode-wrap">
+        <div class="mode-pill" id="modePill">人像</div>
+      </div>
+      <div class="chapter-tag" id="chapterTag">饮食核心</div>
+    </div>
+
+    <!-- Subject Frame -->
+    <div class="subject-frame" id="subjectFrame">
+      <img class="subject-media" id="subjectImg" src="" alt="" />
+      <div class="subject-vignette"></div>
+      <div class="slot-crosshair">
+        <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+          <line x1="36" y1="8" x2="36" y2="26" stroke="rgba(242,167,27,0.32)" stroke-width="2"/>
+          <line x1="36" y1="46" x2="36" y2="64" stroke="rgba(242,167,27,0.32)" stroke-width="2"/>
+          <line x1="8" y1="36" x2="26" y2="36" stroke="rgba(242,167,27,0.32)" stroke-width="2"/>
+          <line x1="46" y1="36" x2="64" y2="36" stroke="rgba(242,167,27,0.32)" stroke-width="2"/>
+          <circle cx="36" cy="36" r="4" stroke="rgba(242,167,27,0.45)" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="focus-reticle" id="focusReticle">
+        <div class="fr-c tl"></div>
+        <div class="fr-c tr"></div>
+        <div class="fr-c bl"></div>
+        <div class="fr-c br"></div>
+      </div>
+      <div class="af-badge" id="afBadge">AF-C · LOCKED</div>
+    </div>
+
+    <!-- Layout 2: Left 3 Cards -->
+    <div class="cards-col" id="cardsCol" style="display:none;"></div>
+
+    <!-- Lower Title Bar + Stamp + CTA -->
+    <div class="title-zone" id="titleZone">
+      <div class="title-bar" id="titleBar">
+        <div class="title-eyebrow" id="titleEyebrow">VIEWFINDER · FOCUS</div>
+        <div class="title-line">
+          <span class="title-white" id="titleWhite"></span>
+          <span class="title-key-wrap" id="titleKeyWrap">
+            <span class="title-key" id="titleKey"></span>
+            <span class="title-underline" id="titleUnderline"></span>
+          </span>
+        </div>
+        <div class="red-stamp" id="redStamp"></div>
+      </div>
+      <div class="cta-pill" id="ctaPill" style="display:none;">
+        <span>👇 评论区留下你的</span>
+        <span class="cta-accent">身高体重</span>
+        <span>·</span>
+        <span>关注进合集</span>
+      </div>
+    </div>
+
+    <!-- Bottom Camera Telemetry -->
+    <div class="vf-bottom-hud">
+      <span>ISO <span class="gold-txt">200</span> · F<span class="gold-txt">1.8</span> · 1/125</span>
+      <span id="hudMiddle">RAW · 4K 30P</span>
+      <span class="battery-icon">
+        <span>86%</span>
+        <span class="bat-box"><span class="bat-fill"></span></span>
+      </span>
+    </div>
+
+    <!-- Opening Shutter Blades & Flash -->
+    <div class="shutter-flash" id="shutterFlash"></div>
+    <div class="shutter-top" id="shutterTop"></div>
+    <div class="shutter-bot" id="shutterBot"></div>
+  </div>
+
+  <!-- Bottom 9:16 Kit-2 Capsule Subtitle -->
+  <div class="subtitle-zone">
+    <div class="capsule-sub" id="capsuleSub"></div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+  const easeOutQuint = t => 1 - Math.pow(1 - clamp(t), 5);
+  const easeOutBack = (t, s = 1.7) => {
+    const x = clamp(t) - 1;
+    return 1 + (s + 1) * x * x * x + s * x * x;
+  };
+
+  let CONFIG = null;
+  let FRAME_SRCS = [];
+
+  function buildTexture(type) {
+    const svg = document.getElementById("bgTexture");
+    svg.innerHTML = "";
+    if (type === 1) {
+      // Concentric optical lens rings
+      let html = `<g id="texGroup" transform="translate(540, 560)">`;
+      for (let r = 180; r <= 820; r += 95) {
+        const dash = r % 2 === 0 ? 'stroke-dasharray="14 18"' : '';
+        html += `<circle cx="0" cy="0" r="${r}" fill="none" stroke="rgba(242,167,27,0.13)" stroke-width="1.6" ${dash}/>`;
+      }
+      html += `<line x1="-600" y1="0" x2="600" y2="0" stroke="rgba(242,167,27,0.08)" stroke-width="1"/>`;
+      html += `<line x1="0" y1="-700" x2="0" y2="700" stroke="rgba(242,167,27,0.08)" stroke-width="1"/>`;
+      html += `</g>`;
+      svg.innerHTML = html;
+    } else if (type === 4) {
+      // Technical fine grid
+      let html = `<g id="texGroup" opacity="0.22">`;
+      for (let x = 0; x <= 1080; x += 60) {
+        html += `<line x1="${x}" y1="0" x2="${x}" y2="1440" stroke="rgba(242,167,27,0.22)" stroke-width="1"/>`;
+      }
+      for (let y = 0; y <= 1440; y += 60) {
+        html += `<line x1="0" y1="${y}" x2="1080" y2="${y}" stroke="rgba(242,167,27,0.22)" stroke-width="1"/>`;
+      }
+      html += `</g>`;
+      svg.innerHTML = html;
+    }
+  }
+
+  function buildCards(items) {
+    const col = document.getElementById("cardsCol");
+    col.innerHTML = "";
+    col.style.display = items && items.length ? "flex" : "none";
+    (items || []).forEach((it, idx) => {
+      const card = document.createElement("div");
+      card.className = "info-card";
+      card.id = `card-${idx}`;
+      const num = String(idx + 1).padStart(2, "0");
+      const markSvg = it.mark === 1
+        ? `<svg width="58" height="58" viewBox="0 0 60 60">
+             <circle cx="30" cy="30" r="25" fill="rgba(255,59,48,0.15)" stroke="#ff3b30" stroke-width="3.5" id="mark-ring-${idx}" stroke-dasharray="160" stroke-dashoffset="160"/>
+             <path d="M19 19 L41 41" stroke="#ff3b30" stroke-width="5.5" stroke-linecap="round" id="mark-a-${idx}" stroke-dasharray="34" stroke-dashoffset="34"/>
+             <path d="M41 19 L19 41" stroke="#ff3b30" stroke-width="5.5" stroke-linecap="round" id="mark-b-${idx}" stroke-dasharray="34" stroke-dashoffset="34"/>
+           </svg>`
+        : `<svg width="58" height="58" viewBox="0 0 60 60">
+             <circle cx="30" cy="30" r="25" fill="rgba(242,167,27,0.18)" stroke="#f2a71b" stroke-width="3.5" id="mark-ring-${idx}" stroke-dasharray="160" stroke-dashoffset="160"/>
+             <path d="M16 31 L26 41 L45 20" fill="none" stroke="#f2a71b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" id="mark-a-${idx}" stroke-dasharray="50" stroke-dashoffset="50"/>
+           </svg>`;
+
+      const strikeSvg = it.mark === 1
+        ? `<svg class="strike-svg" viewBox="0 0 452 158" preserveAspectRatio="none">
+             <line x1="20" y1="92" x2="368" y2="82" stroke="#ff3b30" stroke-width="8.5" stroke-linecap="round"
+                   id="strike-${idx}" stroke-dasharray="360" stroke-dashoffset="360"
+                   style="filter: drop-shadow(0 0 8px rgba(255,59,48,0.85));"/>
+           </svg>`
+        : `<div class="card-sheen" id="sheen-${idx}"></div>`;
+
+      card.innerHTML = `
+        <div class="card-num">POINT ${num}</div>
+        <div class="card-text" id="card-txt-${idx}">${it.text}</div>
+        <div class="card-mark-slot">${markSvg}</div>
+        ${strikeSvg}
+      `;
+      col.appendChild(card);
+    });
+  }
+
+  window.initShot = function(cfg, frameSrcs) {
+    CONFIG = cfg;
+    FRAME_SRCS = frameSrcs || [];
+
+    const rootEl = document.getElementById("root");
+    rootEl.classList.toggle("pure-black", !!cfg.pureBlack);
+
+    const stage = document.getElementById("vfStage");
+    stage.classList.toggle("gold-stage", !!cfg.goldStage);
+
+    const sfEl = document.getElementById("subjectFrame");
+    const hasMedia = !!cfg.staticImage || FRAME_SRCS.length > 0;
+    sfEl.classList.toggle("empty-slot", !hasMedia);
+
+    document.getElementById("modePill").textContent = cfg.mode;
+    document.getElementById("chapterTag").textContent = cfg.chapter;
+    document.getElementById("titleEyebrow").textContent = cfg.eyebrow || "VIEWFINDER · FOCUS";
+    document.getElementById("titleWhite").textContent = cfg.title || "";
+    document.getElementById("titleKey").textContent = cfg.titleKey || "";
+    document.getElementById("redStamp").textContent = cfg.stamp || "";
+    document.getElementById("redStamp").style.display = cfg.stamp ? "block" : "none";
+    document.getElementById("ctaPill").style.display = cfg.showCta ? "flex" : "none";
+
+    // Layout geometry matching guide.json exact ratios
+    const sf = document.getElementById("subjectFrame");
+    const tz = document.getElementById("titleZone");
+    if (cfg.layout === 2) {
+      sf.style.left = "560px";
+      sf.style.top = "170px";
+      sf.style.width = "448px";
+      sf.style.height = "588px";
+      tz.style.top = "838px";
+      document.getElementById("afBadge").textContent = "LIVE · PROOF";
+    } else if (cfg.layout === 1) {
+      sf.style.left = "150px";
+      sf.style.top = "162px";
+      sf.style.width = "780px";
+      sf.style.height = "640px";
+      tz.style.top = "876px";
+      document.getElementById("afBadge").textContent = "AF-C · ABS LOCK";
+    }
+
+    buildTexture(cfg.texture);
+    buildCards(cfg.items || []);
+
+    if (cfg.staticImage) {
+      document.getElementById("subjectImg").src = cfg.staticImage;
+    } else if (FRAME_SRCS.length > 0) {
+      document.getElementById("subjectImg").src = FRAME_SRCS[0];
+    }
+  };
+
+  window.renderAt = function(t) {
+    const cfg = CONFIG;
+    const dur = cfg.durationSeconds;
+
+    // 1. Mechanical Shutter (0.0 -> 0.34s)
+    const shP = easeOutQuint(t / 0.34);
+    document.getElementById("shutterTop").style.transform = `translateY(${-shP * 102}%)`;
+    document.getElementById("shutterBot").style.transform = `translateY(${shP * 102}%)`;
+    const flash = t < 0.08 ? (t / 0.08) * 0.55 : clamp(1 - (t - 0.08) / 0.22) * 0.55;
+    document.getElementById("shutterFlash").style.opacity = flash.toFixed(3);
+
+    // 2. Focus corners tighten in
+    const corP = easeOutBack(t / 0.48, 1.4);
+    const corScale = 1.07 - 0.07 * corP;
+    document.getElementById("vfCorners").style.transform = `scale(${corScale.toFixed(4)})`;
+    const frP = easeOutBack((t - 0.12) / 0.42, 1.5);
+    const frScale = 1.14 - 0.14 * frP;
+    document.getElementById("focusReticle").style.transform = `scale(${frScale.toFixed(4)})`;
+
+    // 3. Mode pill 3D flip-in (0.14 -> 0.58s)
+    const modeP = easeOutBack((t - 0.14) / 0.44, 1.4);
+    document.getElementById("modePill").style.transform = `rotateX(${((1 - modeP) * -82).toFixed(2)}deg)`;
+    document.getElementById("modePill").style.opacity = clamp((t - 0.12) / 0.18).toFixed(3);
+
+    // 4. Live REC timer & blinking red dot
+    const recSec = Math.floor(cfg.recStart + t);
+    const mm = String(Math.floor(recSec / 60)).padStart(2, "0");
+    const ss = String(recSec % 60).padStart(2, "0");
+    document.getElementById("recText").textContent = `REC ${mm}:${ss}`;
+    const blink = (Math.sin(t * Math.PI * 2.2) * 0.38 + 0.62);
+    document.getElementById("recDot").style.opacity = blink.toFixed(3);
+
+    // 5. Animated background texture & gold stage sweep
+    const texG = document.getElementById("texGroup");
+    if (texG) {
+      if (cfg.texture === 1) {
+        const rot = t * 5.5;
+        const sc = 1 + Math.sin(t * 0.8) * 0.025;
+        texG.setAttribute("transform", `translate(540, 560) rotate(${rot.toFixed(2)}) scale(${sc.toFixed(4)})`);
+      } else if (cfg.texture === 4) {
+        const dx = (t * 14) % 60;
+        texG.setAttribute("transform", `translate(${dx.toFixed(1)}, ${(dx * 0.6).toFixed(1)})`);
+      }
+    }
+    if (cfg.goldStage) {
+      const gx = (t * 12) % 48;
+      document.getElementById("goldGrid").style.transform = `translate(${gx.toFixed(1)}px, ${(gx * 0.7).toFixed(1)}px)`;
+      const sweepPos = ((t * 0.28) % 1.6) * 160 - 50;
+      document.getElementById("goldSweep").style.left = `${sweepPos.toFixed(1)}%`;
+    }
+
+    // 6. Subject media live frame & subtle Ken Burns motion
+    const imgEl = document.getElementById("subjectImg");
+    if (FRAME_SRCS.length > 0) {
+      // Smooth ping-pong slow motion across live video frames
+      const n = FRAME_SRCS.length;
+      const cycle = (t / dur) * 2.0; // 0 -> 1 -> 2 (forward then gentle reverse)
+      const tri = cycle <= 1 ? cycle : 2 - cycle;
+      const idx = Math.min(n - 1, Math.max(0, Math.floor(tri * (n - 1))));
+      if (imgEl.dataset.idx !== String(idx)) {
+        imgEl.src = FRAME_SRCS[idx];
+        imgEl.dataset.idx = String(idx);
+      }
+      const zoom = 1.0 + 0.055 * (t / dur);
+      imgEl.style.transform = `scale(${zoom.toFixed(4)})`;
+    } else {
+      const zoom = 1.0 + 0.06 * (t / dur);
+      const panY = -8 * (t / dur);
+      imgEl.style.transform = `scale(${zoom.toFixed(4)}) translateY(${panY.toFixed(2)}px)`;
+    }
+
+    // 7. Layout 2 Cards & Animated Marks
+    (cfg.items || []).forEach((it, idx) => {
+      const card = document.getElementById(`card-${idx}`);
+      const inP = easeOutCubic((t - it.at) / 0.38);
+      const tx = (1 - inP) * -90;
+      card.style.opacity = clamp((t - it.at) / 0.22).toFixed(3);
+
+      const mT = t - it.markAt;
+      let shakeX = 0;
+      if (mT >= 0 && mT < 0.25 && it.mark === 1) {
+        shakeX = Math.sin(mT * 75) * 7 * (1 - mT / 0.25);
+      }
+      card.style.transform = `translateX(${(tx + shakeX).toFixed(2)}px)`;
+
+      const markP = easeOutCubic(mT / 0.34);
+      const ring = document.getElementById(`mark-ring-${idx}`);
+      if (ring) ring.style.strokeDashoffset = (160 * (1 - markP)).toFixed(1);
+
+      if (it.mark === 1) {
+        const aP = easeOutCubic((mT - 0.06) / 0.20);
+        const bP = easeOutCubic((mT - 0.16) / 0.20);
+        document.getElementById(`mark-a-${idx}`).style.strokeDashoffset = (34 * (1 - aP)).toFixed(1);
+        document.getElementById(`mark-b-${idx}`).style.strokeDashoffset = (34 * (1 - bP)).toFixed(1);
+        const sP = easeOutCubic((mT - 0.04) / 0.26);
+        document.getElementById(`strike-${idx}`).style.strokeDashoffset = (360 * (1 - sP)).toFixed(1);
+        const txt = document.getElementById(`card-txt-${idx}`);
+        txt.style.opacity = (1 - 0.42 * sP).toFixed(3);
+      } else if (it.mark === 2) {
+        const cP = easeOutCubic((mT - 0.08) / 0.28);
+        document.getElementById(`mark-a-${idx}`).style.strokeDashoffset = (50 * (1 - cP)).toFixed(1);
+        card.classList.toggle("positive-active", mT >= 0.04);
+        const sheen = document.getElementById(`sheen-${idx}`);
+        if (sheen) {
+          const sh = clamp((mT - 0.05) / 0.55);
+          sheen.style.left = `${(-60 + sh * 220).toFixed(1)}%`;
+          sheen.style.opacity = (mT >= 0.05 && mT <= 0.65) ? "1" : "0";
+        }
+      }
+    });
+
+    // 8. Lower Title Bar + Type Reveal + Gold Key Pop + Red Stamp Slam
+    const tb = document.getElementById("titleBar");
+    const tbP = easeOutBack((t - cfg.titleAt) / 0.42, 1.2);
+    tb.style.opacity = clamp((t - cfg.titleAt) / 0.2).toFixed(3);
+    tb.style.transform = `translateY(${((1 - tbP) * 34).toFixed(2)}px) scaleX(${(0.86 + 0.14 * tbP).toFixed(4)})`;
+
+    // Typewriter white text
+    const fullW = cfg.title || "";
+    const wElapsed = Math.max(0, t - (cfg.titleAt + 0.12));
+    const chars = Math.min(fullW.length, Math.floor(wElapsed * 22));
+    document.getElementById("titleWhite").textContent = fullW.slice(0, chars);
+
+    // Gold Key Pop + Underline Sweep
+    const kT = t - cfg.keyAt;
+    const kP = easeOutBack(kT / 0.36, 2.0);
+    const kw = document.getElementById("titleKeyWrap");
+    kw.style.opacity = clamp(kT / 0.12).toFixed(3);
+    kw.style.transform = `scale(${(0.45 + 0.55 * kP).toFixed(4)}) translateY(${((1 - kP) * -14).toFixed(2)}px)`;
+    const ulP = easeOutCubic((kT - 0.14) / 0.32);
+    document.getElementById("titleUnderline").style.transform = `scaleX(${ulP.toFixed(4)})`;
+
+    // Red Stamp Slam + Stage Micro-Shake
+    let stageShakeX = 0, stageShakeY = 0;
+    if (cfg.stamp) {
+      const sT = t - cfg.stampAt;
+      const sEl = document.getElementById("redStamp");
+      if (sT < 0) {
+        sEl.style.opacity = "0";
+      } else {
+        const sP = easeOutCubic(sT / 0.18);
+        const sc = 2.4 - 1.4 * sP;
+        const rot = -14 + (1 - sP) * 10;
+        sEl.style.opacity = clamp(sT / 0.08).toFixed(3);
+        sEl.style.transform = `rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+        if (sT >= 0.10 && sT < 0.34) {
+          const decay = 1 - (sT - 0.10) / 0.24;
+          stageShakeX = Math.sin(sT * 110) * 6 * decay;
+          stageShakeY = Math.cos(sT * 130) * 5 * decay;
+        }
+      }
+    }
+    document.getElementById("vfStage").style.transform = `translate(${stageShakeX.toFixed(2)}px, ${stageShakeY.toFixed(2)}px)`;
+
+    // Shot 5 CTA Pill
+    if (cfg.showCta) {
+      const ctaP = easeOutCubic((t - 0.75) / 0.45);
+      const cta = document.getElementById("ctaPill");
+      cta.style.opacity = ctaP.toFixed(3);
+      cta.style.transform = `translateY(${((1 - ctaP) * 22).toFixed(2)}px)`;
+    }
+
+    // 9. Bottom Kit-2 Capsule Subtitle
+    const subEl = document.getElementById("capsuleSub");
+    const activeSub = (cfg.subtitles || []).find(s => t >= s.start && t < s.end)
+      || (cfg.subtitles || [])[cfg.subtitles.length - 1];
+    if (activeSub) {
+      const subP = easeOutBack((t - activeSub.start) / 0.24, 1.3);
+      subEl.innerHTML = activeSub.html;
+      subEl.style.opacity = clamp((t - activeSub.start) / 0.12).toFixed(3);
+      subEl.style.transform = `translateY(${((1 - subP) * 14).toFixed(2)}px) scale(${(0.95 + 0.05 * subP).toFixed(4)})`;
+    }
+
+    // Progress Bar
+    document.getElementById("progressFill").style.width = `${(clamp(t / dur) * 100).toFixed(2)}%`;
+  };
+</script>
+</body>
+</html>

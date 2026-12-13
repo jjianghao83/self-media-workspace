@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>EP01 Shot 5 - Triple Action & Next Episode 9:16</title>
+<style>
+  @font-face {
+    font-family: "NotoSansSC";
+    src: local("Noto Sans SC"), url("file:///C:/Windows/Fonts/NotoSansSC-VF.ttf") format("truetype");
+    font-weight: 100 900;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #000000;
+    font-family: "NotoSansSC", "Microsoft YaHei", "SimHei", sans-serif;
+    color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .canvas-9x16 {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    background: #000000;
+    overflow: hidden;
+  }
+
+  /* Top 9:16 series header (y: 0..164, safe below status bar) */
+  .series-top-bar {
+    position: absolute;
+    top: 96px;
+    left: 54px;
+    right: 54px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    opacity: 0.72;
+    font-size: 22px;
+    letter-spacing: 0.14em;
+    color: rgba(242, 167, 27, 0.85);
+    font-weight: 600;
+  }
+  .series-top-bar .series-tag {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .series-top-bar .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f2a71b;
+    box-shadow: 0 0 10px #f2a71b;
+  }
+  .series-top-bar .ep-code {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 20px;
+    color: rgba(255, 255, 255, 0.55);
+    letter-spacing: 0.18em;
+  }
+
+  /* Core 3:4 (1080x1440) Viewfinder Stage positioned cleanly at y=164 */
+  .vf-stage {
+    position: absolute;
+    left: 0;
+    top: 164px;
+    width: 1080px;
+    height: 1440px;
+    background: #000000;
+    overflow: hidden;
+    border-top: 1.5px solid rgba(242, 167, 27, 0.34);
+    border-bottom: 1.5px solid rgba(242, 167, 27, 0.34);
+  }
+
+  /* Animated SVG texture layer (texture=1 slow rotating concentric rings) */
+  .bg-texture {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Deterministic Canvas FX overlay (particles, shockwaves, glints) */
+  .fx-canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1080px;
+    height: 1440px;
+    pointer-events: none;
+    z-index: 24;
+  }
+
+  /* Camera Viewfinder Outer Corner Brackets */
+  .vf-frame-corners {
+    position: absolute;
+    inset: 24px;
+    pointer-events: none;
+    z-index: 25;
+  }
+  .vf-corner {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    border-color: #f2a71b;
+    border-style: solid;
+    border-width: 0;
+  }
+  .vf-corner.tl { top: 0; left: 0; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 6px; }
+  .vf-corner.tr { top: 0; right: 0; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 6px; }
+  .vf-corner.bl { bottom: 0; left: 0; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 6px; }
+  .vf-corner.br { bottom: 0; right: 0; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 6px; }
+
+  /* Top Camera HUD inside 3:4 stage */
+  .vf-top-hud {
+    position: absolute;
+    top: 42px;
+    left: 56px;
+    right: 56px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+  }
+  .rec-pill {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(7, 11, 18, 0.72);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+  }
+  .rec-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ff3b30;
+    box-shadow: 0 0 14px #ff3b30;
+  }
+  .mode-wrap {
+    perspective: 600px;
+  }
+  .mode-pill {
+    padding: 9px 34px;
+    border-radius: 12px;
+    border: 2.5px solid #f2a71b;
+    background: rgba(242, 167, 27, 0.15);
+    color: #f2a71b;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-indent: 0.16em;
+    box-shadow: 0 0 24px rgba(242, 167, 27, 0.24);
+    transform-origin: center top;
+  }
+  .chapter-tag {
+    padding: 9px 20px;
+    border-radius: 10px;
+    background: rgba(7, 11, 18, 0.72);
+    border: 1.5px solid rgba(242, 167, 27, 0.42);
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  /* Bottom Camera Telemetry inside 3:4 stage */
+  .vf-bottom-hud {
+    position: absolute;
+    bottom: 36px;
+    left: 56px;
+    right: 56px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 21px;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.48);
+    z-index: 20;
+  }
+  .vf-bottom-hud .gold-txt {
+    color: #f2a71b;
+    font-weight: 700;
+  }
+  .battery-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bat-box {
+    width: 34px;
+    height: 16px;
+    border: 2px solid rgba(242, 167, 27, 0.8);
+    border-radius: 3px;
+    padding: 2px;
+    display: flex;
+    align-items: center;
+  }
+  .bat-fill {
+    width: 82%;
+    height: 100%;
+    background: #f2a71b;
+  }
+
+  /* =====================================================================
+     UPPER-MIDDLE STAGE: Comment Prompt Bar + Triple Action Dock
+     ===================================================================== */
+
+  /* 1. Comment Guide Bar (y: 172..282 inside vf-stage) */
+  .comment-zone {
+    position: absolute;
+    left: 76px;
+    right: 76px;
+    top: 172px;
+    height: 112px;
+    z-index: 16;
+  }
+  .comment-bar {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 26px;
+    background: linear-gradient(135deg, rgba(11, 15, 24, 0.96) 0%, rgba(24, 19, 10, 0.94) 100%);
+    border: 2px solid rgba(242, 167, 27, 0.54);
+    box-shadow:
+      0 18px 42px rgba(0, 0, 0, 0.62),
+      0 0 28px rgba(242, 167, 27, 0.12),
+      inset 0 1px 0 rgba(255, 232, 160, 0.24);
+    padding: 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    overflow: hidden;
+    opacity: 0;
+  }
+  .comment-bar.lit {
+    border-color: rgba(242, 167, 27, 0.88);
+    box-shadow:
+      0 18px 46px rgba(0, 0, 0, 0.65),
+      0 0 34px rgba(242, 167, 27, 0.24),
+      inset 0 1px 0 rgba(255, 240, 190, 0.38);
+  }
+  .comment-icon-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    background: rgba(242, 167, 27, 0.14);
+    border: 1.5px solid rgba(242, 167, 27, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 16px rgba(242, 167, 27, 0.18);
+  }
+  .comment-copy {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .comment-lead {
+    font-size: 38px;
+    font-weight: 800;
+    color: #f4f6fa;
+    letter-spacing: 0.03em;
+  }
+  .comment-key {
+    position: relative;
+    display: inline-block;
+    font-size: 42px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    background: linear-gradient(180deg, #ffe799 0%, #f2a71b 65%, #d98208 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 3px 12px rgba(242, 167, 27, 0.35));
+  }
+  .comment-cursor {
+    display: inline-block;
+    width: 4px;
+    height: 36px;
+    border-radius: 2px;
+    background: #f2a71b;
+    box-shadow: 0 0 12px rgba(242, 167, 27, 0.8);
+    margin-left: 4px;
+    vertical-align: -4px;
+  }
+  .comment-sheen {
+    position: absolute;
+    top: -40%;
+    left: -55%;
+    width: 38%;
+    height: 180%;
+    background: linear-gradient(90deg, transparent, rgba(255, 244, 195, 0.36), transparent);
+    transform: rotate(22deg);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  /* 2. Triple Action Dock (y: 332..758 inside vf-stage) */
+  .triple-stage {
+    position: absolute;
+    left: 72px;
+    right: 72px;
+    top: 332px;
+    height: 430px;
+    z-index: 16;
+  }
+  .triple-row {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 36px;
+    height: 364px;
+  }
+  .act-card {
+    position: relative;
+    flex: 1;
+    height: 364px;
+    border-radius: 28px;
+    background: linear-gradient(160deg, rgba(12, 16, 26, 0.96) 0%, rgba(16, 20, 30, 0.92) 100%);
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 20px 44px rgba(0, 0, 0, 0.58),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    padding: 22px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    opacity: 0;
+  }
+  .act-card.like-lit {
+    border-color: rgba(255, 84, 112, 0.88);
+    background: linear-gradient(160deg, #1b0d14 0%, #15101a 55%, #0d1018 100%);
+    box-shadow:
+      0 22px 50px rgba(0, 0, 0, 0.65),
+      0 0 34px rgba(255, 59, 92, 0.30),
+      inset 0 1px 0 rgba(255, 190, 204, 0.28);
+  }
+  .act-card.save-lit {
+    border-color: rgba(242, 167, 27, 0.92);
+    background: linear-gradient(160deg, #1c1507 0%, #16120b 55%, #0d1018 100%);
+    box-shadow:
+      0 22px 50px rgba(0, 0, 0, 0.65),
+      0 0 34px rgba(242, 167, 27, 0.34),
+      inset 0 1px 0 rgba(255, 232, 160, 0.30);
+  }
+  .act-card.follow-lit {
+    border-color: rgba(255, 214, 102, 0.95);
+    background: linear-gradient(160deg, #1e1607 0%, #15120a 55%, #0c0f16 100%);
+    box-shadow:
+      0 22px 52px rgba(0, 0, 0, 0.68),
+      0 0 38px rgba(242, 167, 27, 0.40),
+      inset 0 1px 0 rgba(255, 240, 190, 0.36);
+  }
+
+  .act-card-sheen {
+    position: absolute;
+    top: -35%;
+    left: -75%;
+    width: 55%;
+    height: 170%;
+    background: linear-gradient(90deg, transparent, rgba(255, 242, 198, 0.38), transparent);
+    transform: rotate(22deg);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .act-idx {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: rgba(242, 167, 27, 0.68);
+  }
+  .act-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .act-card.like-lit .act-dot {
+    background: #ff4d6d;
+    box-shadow: 0 0 10px #ff4d6d;
+  }
+  .act-card.save-lit .act-dot,
+  .act-card.follow-lit .act-dot {
+    background: #f2a71b;
+    box-shadow: 0 0 10px #f2a71b;
+  }
+
+  .act-medallion {
+    position: relative;
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.08), rgba(7, 10, 16, 0.86));
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65);
+  }
+  .act-card.like-lit .act-medallion {
+    border-color: rgba(255, 84, 112, 0.72);
+    background: radial-gradient(circle at 50% 42%, rgba(255, 59, 92, 0.24), rgba(20, 8, 14, 0.92));
+    box-shadow: 0 0 28px rgba(255, 59, 92, 0.34), inset 0 0 18px rgba(255, 115, 138, 0.18);
+  }
+  .act-card.save-lit .act-medallion,
+  .act-card.follow-lit .act-medallion {
+    border-color: rgba(242, 167, 27, 0.85);
+    background: radial-gradient(circle at 50% 42%, rgba(242, 167, 27, 0.26), rgba(20, 14, 4, 0.92));
+    box-shadow: 0 0 28px rgba(242, 167, 27, 0.36), inset 0 0 18px rgba(255, 224, 130, 0.2);
+  }
+
+  .plus-one {
+    position: absolute;
+    top: -6px;
+    right: -12px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-family: "Consolas", monospace;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .plus-one.like-p1 {
+    background: linear-gradient(135deg, #ff5e7a, #ff2e55);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(255, 46, 85, 0.55);
+  }
+  .plus-one.gold-p1 {
+    background: linear-gradient(135deg, #ffe28a, #f2a71b);
+    color: #070b12;
+    box-shadow: 0 4px 14px rgba(242, 167, 27, 0.55);
+  }
+
+  .act-footer {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .act-pill {
+    width: 212px;
+    height: 54px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(244, 246, 250, 0.9);
+  }
+  .act-pill.like-active {
+    background: linear-gradient(135deg, rgba(255, 59, 92, 0.22), rgba(242, 167, 27, 0.16));
+    border-color: rgba(255, 92, 120, 0.82);
+    color: #ffd6de;
+    box-shadow: 0 0 20px rgba(255, 59, 92, 0.26);
+  }
+  .act-pill.save-active {
+    background: linear-gradient(135deg, rgba(242, 167, 27, 0.24), rgba(255, 224, 130, 0.14));
+    border-color: rgba(242, 167, 27, 0.88);
+    color: #ffe38a;
+    box-shadow: 0 0 20px rgba(242, 167, 27, 0.26);
+  }
+  .act-pill.follow-cta {
+    background: linear-gradient(135deg, #ffe28a 0%, #f2a71b 60%, #d98208 100%);
+    border-color: #ffe8a3;
+    color: #070b12;
+    box-shadow: 0 8px 24px rgba(242, 167, 27, 0.36);
+  }
+  .act-pill.follow-done {
+    background: linear-gradient(135deg, rgba(242, 167, 27, 0.22), rgba(255, 224, 130, 0.12));
+    border-color: #f2a71b;
+    color: #ffe38a;
+    box-shadow: 0 0 22px rgba(242, 167, 27, 0.32);
+  }
+
+  .act-sub {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.42);
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .act-sub.sub-like-lit {
+    color: #ff859b;
+  }
+  .act-sub.sub-gold-lit {
+    color: #f2a71b;
+    text-shadow: 0 0 12px rgba(242, 167, 27, 0.42);
+  }
+
+  /* Connecting Triple Combo Bar underneath the 3 cards */
+  .combo-rail {
+    margin-top: 26px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    opacity: 0;
+  }
+  .combo-line-wrap {
+    position: relative;
+    width: 240px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .combo-line-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff4d6d, #f2a71b, #ffe48f);
+    border-radius: 999px;
+  }
+  .combo-label {
+    font-family: "Consolas", "NotoSansSC", sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: rgba(242, 167, 27, 0.85);
+    white-space: nowrap;
+  }
+
+  /* =====================================================================
+     LOWER HALF: Next Episode Title Card + Gold Key + Red Stamp
+     ===================================================================== */
+  .title-zone {
+    position: absolute;
+    left: 64px;
+    right: 64px;
+    top: 824px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 18;
+  }
+  .title-bar {
+    position: relative;
+    width: 100%;
+    min-height: 280px;
+    border-radius: 28px;
+    background: linear-gradient(135deg, rgba(9, 13, 21, 0.97) 0%, rgba(18, 23, 35, 0.95) 100%);
+    border: 2.5px solid rgba(242, 167, 27, 0.74);
+    box-shadow:
+      0 24px 56px rgba(0, 0, 0, 0.68),
+      0 0 34px rgba(242, 167, 27, 0.14),
+      inset 0 1px 0 rgba(255, 232, 160, 0.30);
+    padding: 34px 44px 38px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    transform-origin: center center;
+    opacity: 0;
+  }
+  .title-eyebrow {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    color: rgba(242, 167, 27, 0.84);
+    text-transform: uppercase;
+  }
+  .title-white {
+    font-size: 48px;
+    font-weight: 800;
+    color: #f4f6fa;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    min-height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .title-key-wrap {
+    position: relative;
+    display: inline-block;
+    transform-origin: center center;
+    opacity: 0;
+    padding: 0 8px;
+  }
+  .title-key {
+    font-size: 64px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    background: linear-gradient(180deg, #ffe799 0%, #f2a71b 60%, #d98208 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 18px rgba(242, 167, 27, 0.44));
+    white-space: nowrap;
+  }
+  .title-underline {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: -6px;
+    height: 7px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #ffd86b, #f2a71b, #fff2be);
+    transform-origin: left center;
+    transform: scaleX(0);
+    box-shadow: 0 0 16px rgba(242, 167, 27, 0.78);
+    overflow: hidden;
+  }
+  .underline-sweep-glint {
+    position: absolute;
+    top: 0;
+    left: -35%;
+    width: 35%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, #ffffff, transparent);
+    opacity: 0.9;
+  }
+
+  /* Red Tilted Seal Stamp */
+  .red-stamp {
+    position: absolute;
+    right: -10px;
+    bottom: -34px;
+    padding: 10px 26px;
+    border: 5px solid #ff3b30;
+    border-radius: 12px;
+    background: rgba(255, 59, 48, 0.15);
+    color: #ff3b30;
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-indent: 0.12em;
+    box-shadow:
+      0 0 0 2px rgba(255, 59, 48, 0.35) inset,
+      0 10px 28px rgba(255, 59, 48, 0.36);
+    transform-origin: center center;
+    opacity: 0;
+    z-index: 22;
+  }
+
+  /* Mechanical Shutter Overlay */
+  .shutter-top, .shutter-bot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: #05070c;
+    z-index: 40;
+    pointer-events: none;
+  }
+  .shutter-top {
+    top: 0;
+    border-bottom: 3px solid #f2a71b;
+  }
+  .shutter-bot {
+    bottom: 0;
+    border-top: 3px solid #f2a71b;
+  }
+  .shutter-flash {
+    position: absolute;
+    inset: 0;
+    background: #fff6dc;
+    opacity: 0;
+    z-index: 39;
+    pointer-events: none;
+  }
+
+  /* Bottom 9:16 Kit-2 Style Capsule Subtitle Zone (y: 1646..) */
+  .subtitle-zone {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 1646px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    z-index: 30;
+  }
+  .capsule-sub {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 38px;
+    border-radius: 999px;
+    background: rgba(14, 19, 30, 0.94);
+    border: 2px solid rgba(242, 167, 27, 0.52);
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.65),
+      0 0 24px rgba(242, 167, 27, 0.14);
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #f2f4f8;
+    white-space: nowrap;
+  }
+  .capsule-sub .hl {
+    color: #f2a71b;
+    font-weight: 900;
+    margin: 0 4px;
+    text-shadow: 0 0 18px rgba(242, 167, 27, 0.45);
+  }
+  .progress-track {
+    width: 420px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f2a71b, #ffe082);
+    border-radius: 999px;
+  }
+</style>
+</head>
+<body>
+<div class="canvas-9x16" id="root">
+  <!-- Top 9:16 Safe Margin Header -->
+  <div class="series-top-bar">
+    <div class="series-tag">
+      <span class="dot"></span>
+      <span>渡川～ · 瘦子干净增肌 14 个月实录</span>
+    </div>
+    <span class="ep-code">EP01 // 9:16</span>
+  </div>
+
+  <!-- Core 1080x1440 Black-Gold Viewfinder Stage -->
+  <div class="vf-stage" id="vfStage">
+    <!-- Animated SVG Texture (texture=1 concentric rings) -->
+    <svg class="bg-texture" id="bgTexture" viewBox="0 0 1080 1440" xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <!-- Corner Brackets -->
+    <div class="vf-frame-corners" id="vfCorners">
+      <div class="vf-corner tl"></div>
+      <div class="vf-corner tr"></div>
+      <div class="vf-corner bl"></div>
+      <div class="vf-corner br"></div>
+    </div>
+
+    <!-- Top Camera HUD -->
+    <div class="vf-top-hud">
+      <div class="rec-pill">
+        <span class="rec-dot" id="recDot"></span>
+        <span id="recText">REC 00:29</span>
+      </div>
+      <div class="mode-wrap">
+        <div class="mode-pill" id="modePill">自拍</div>
+      </div>
+      <div class="chapter-tag" id="chapterTag">下期预告</div>
+    </div>
+
+    <!-- Upper-Middle Zone 1: Comment Guide Bar -->
+    <div class="comment-zone">
+      <div class="comment-bar" id="commentBar">
+        <div class="comment-icon-wrap" id="commentIconWrap">
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+            <path d="M5 7.5C5 5.84 6.34 4.5 8 4.5H24C25.66 4.5 27 5.84 27 7.5V19.5C27 21.16 25.66 22.5 24 22.5H13.5L7.5 27.5V22.5H8C6.34 22.5 5 21.16 5 19.5V7.5Z"
+                  fill="rgba(242,167,27,0.18)" stroke="#f2a71b" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="11.5" cy="13.5" r="1.7" fill="#ffe38a" id="cbDot1"/>
+            <circle cx="16" cy="13.5" r="1.7" fill="#ffe38a" id="cbDot2"/>
+            <circle cx="20.5" cy="13.5" r="1.7" fill="#ffe38a" id="cbDot3"/>
+          </svg>
+        </div>
+        <div class="comment-copy">
+          <span class="comment-lead">评论区留下你的</span>
+          <span class="comment-key" id="commentKey">身高体重</span>
+          <span class="comment-cursor" id="commentCursor"></span>
+        </div>
+        <div class="comment-sheen" id="commentSheen"></div>
+      </div>
+    </div>
+
+    <!-- Upper-Middle Zone 2: Black-Gold Triple Action Component -->
+    <div class="triple-stage" id="tripleStage">
+      <div class="triple-row">
+        <!-- 1. LIKE -->
+        <div class="act-card" id="cardLike">
+          <div class="act-card-sheen" id="sheenLike"></div>
+          <div class="act-idx">
+            <span>01 · LIKE</span>
+            <span class="act-dot"></span>
+          </div>
+          <div class="act-medallion" id="medLike">
+            <svg width="74" height="74" viewBox="0 0 80 80" id="svgLike">
+              <defs>
+                <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ff7a92"/>
+                  <stop offset="52%" stop-color="#ff3358"/>
+                  <stop offset="100%" stop-color="#d4143a"/>
+                </linearGradient>
+              </defs>
+              <path id="heartPath"
+                    d="M40 67 C40 67 12 49 12 28.5 C12 18.5 19.8 11 29.2 11 C34.5 11 38.4 13.7 40 16.8 C41.6 13.7 45.5 11 50.8 11 C60.2 11 68 18.5 68 28.5 C68 49 40 67 40 67 Z"
+                    fill="rgba(255,255,255,0.06)"
+                    stroke="rgba(255,255,255,0.52)"
+                    stroke-width="3.2"
+                    stroke-linejoin="round"/>
+            </svg>
+            <div class="plus-one like-p1" id="p1Like">+1</div>
+          </div>
+          <div class="act-footer">
+            <div class="act-pill" id="pillLike">点赞</div>
+            <div class="act-sub" id="subLike">TAP LIKE</div>
+          </div>
+        </div>
+
+        <!-- 2. COLLECT / FAVORITE -->
+        <div class="act-card" id="cardSave">
+          <div class="act-card-sheen" id="sheenSave"></div>
+          <div class="act-idx">
+            <span>02 · SAVE</span>
+            <span class="act-dot"></span>
+          </div>
+          <div class="act-medallion" id="medSave">
+            <svg width="76" height="76" viewBox="0 0 80 80" id="svgSave">
+              <defs>
+                <linearGradient id="starGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+                  <stop offset="0%" stop-color="#fff4b8"/>
+                  <stop offset="50%" stop-color="#f2a71b"/>
+                  <stop offset="100%" stop-color="#d47d06"/>
+                </linearGradient>
+              </defs>
+              <polygon id="starPoly"
+                       points="40,13 47.4,30.8 66.6,32.4 52.0,44.9 56.5,63.7 40,53.6 23.5,63.7 28.0,44.9 13.4,32.4 32.6,30.8"
+                       fill="rgba(255,255,255,0.06)"
+                       stroke="rgba(255,255,255,0.52)"
+                       stroke-width="3.2"
+                       stroke-linejoin="round"/>
+            </svg>
+            <div class="plus-one gold-p1" id="p1Save">+1</div>
+          </div>
+          <div class="act-footer">
+            <div class="act-pill" id="pillSave">收藏</div>
+            <div class="act-sub" id="subSave">ADD TO LIST</div>
+          </div>
+        </div>
+
+        <!-- 3. FOLLOW -> 已关注 ✓ & 进合集 ✓ -->
+        <div class="act-card" id="cardFollow">
+          <div class="act-card-sheen" id="sheenFollow"></div>
+          <div class="act-idx">
+            <span>03 · FOLLOW</span>
+            <span class="act-dot"></span>
+          </div>
+          <div class="act-medallion" id="medFollow">
+            <!-- Before follow: + icon -->
+            <svg width="68" height="68" viewBox="0 0 72 72" id="svgFollowPlus">
+              <circle cx="36" cy="36" r="24" fill="rgba(242,167,27,0.12)" stroke="rgba(242,167,27,0.75)" stroke-width="2.8"/>
+              <line x1="36" y1="23" x2="36" y2="49" stroke="#ffe38a" stroke-width="4.5" stroke-linecap="round"/>
+              <line x1="23" y1="36" x2="49" y2="36" stroke="#ffe38a" stroke-width="4.5" stroke-linecap="round"/>
+            </svg>
+            <!-- After follow: crisp checkmark draw-in -->
+            <svg width="72" height="72" viewBox="0 0 72 72" id="svgFollowCheck" style="position:absolute; opacity:0;">
+              <circle cx="36" cy="36" r="25" fill="rgba(242,167,27,0.22)" stroke="#f2a71b" stroke-width="3.4"/>
+              <path id="followCheckPath" d="M22 37 L32 47 L51 25" fill="none" stroke="#ffe699" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"
+                    stroke-dasharray="52" stroke-dashoffset="52"/>
+            </svg>
+            <div class="plus-one gold-p1" id="p1Follow">✓</div>
+          </div>
+          <div class="act-footer">
+            <div class="act-pill follow-cta" id="pillFollow">+ 关注</div>
+            <div class="act-sub" id="subFollow">EP01 合集</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Connecting Combo Rail -->
+      <div class="combo-rail" id="comboRail">
+        <div class="combo-line-wrap">
+          <div class="combo-line-fill" id="comboLineLeft"></div>
+        </div>
+        <div class="combo-label" id="comboLabel">TRIPLE COMBO · 一键三连</div>
+        <div class="combo-line-wrap">
+          <div class="combo-line-fill" id="comboLineRight"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lower Half: Next Episode Title Bar + Gold Keyword + Red Stamp -->
+    <div class="title-zone" id="titleZone">
+      <div class="title-bar" id="titleBar">
+        <div class="title-eyebrow" id="titleEyebrow">NEXT EPISODE · 05</div>
+        <div class="title-white" id="titleWhite"></div>
+        <div class="title-key-wrap" id="titleKeyWrap">
+          <span class="title-key" id="titleKey">肌肉为什么没掉</span>
+          <span class="title-underline" id="titleUnderline">
+            <span class="underline-sweep-glint" id="underlineGlint"></span>
+          </span>
+        </div>
+        <div class="red-stamp" id="redStamp">报身高</div>
+      </div>
+    </div>
+
+    <!-- Bottom Camera Telemetry -->
+    <div class="vf-bottom-hud">
+      <span>ISO <span class="gold-txt">200</span> · F<span class="gold-txt">1.8</span> · 1/125</span>
+      <span id="hudMiddle">RAW · 4K 30P</span>
+      <span class="battery-icon">
+        <span>86%</span>
+        <span class="bat-box"><span class="bat-fill"></span></span>
+      </span>
+    </div>
+
+    <!-- Particle & Shockwave FX Overlay Canvas -->
+    <canvas class="fx-canvas" id="fxCanvas" width="1080" height="1440"></canvas>
+
+    <!-- Opening Shutter Blades & Flash -->
+    <div class="shutter-flash" id="shutterFlash"></div>
+    <div class="shutter-top" id="shutterTop"></div>
+    <div class="shutter-bot" id="shutterBot"></div>
+  </div>
+
+  <!-- Bottom 9:16 Kit-2 Capsule Subtitle -->
+  <div class="subtitle-zone">
+    <div class="capsule-sub" id="capsuleSub"></div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+  const easeOutQuint = t => 1 - Math.pow(1 - clamp(t), 5);
+  const easeOutBack = (t, s = 1.7) => {
+    const x = clamp(t) - 1;
+    return 1 + (s + 1) * x * x * x + s * x * x;
+  };
+
+  let CONFIG = null;
+  let PARTICLES = [];
+
+  // Deterministic seeded PRNG for reproducible particle bursts across every frame
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function makeBurstGroup(cx, cy, t0, count, seed, palette, maxRadius = 155, dur = 0.78) {
+    const rng = mulberry32(seed);
+    const items = [];
+    for (let i = 0; i < count; i++) {
+      const baseAngle = (i / count) * Math.PI * 2;
+      const angle = baseAngle + (rng() - 0.5) * 0.34;
+      const speed = (0.48 + rng() * 0.62) * maxRadius;
+      const size = 2.6 + rng() * 4.4;
+      const shape = rng() < 0.35 ? "spark" : (rng() < 0.72 ? "dot" : "ring");
+      const color = palette[Math.floor(rng() * palette.length)];
+      const delay = rng() * 0.045;
+      const life = dur * (0.76 + rng() * 0.32);
+      items.push({ cx, cy, t0: t0 + delay, angle, speed, size, shape, color, life });
+    }
+    return items;
+  }
+
+  function buildTexture() {
+    const svg = document.getElementById("bgTexture");
+    // Exact texture=1 concentric optical lens rings from viewfinder_9x16.html
+    let html = `<g id="texGroup" transform="translate(540, 560)">`;
+    for (let r = 180; r <= 820; r += 95) {
+      const dash = r % 2 === 0 ? 'stroke-dasharray="14 18"' : '';
+      html += `<circle cx="0" cy="0" r="${r}" fill="none" stroke="rgba(242,167,27,0.13)" stroke-width="1.6" ${dash}/>`;
+    }
+    html += `<line x1="-600" y1="0" x2="600" y2="0" stroke="rgba(242,167,27,0.08)" stroke-width="1"/>`;
+    html += `<line x1="0" y1="-700" x2="0" y2="700" stroke="rgba(242,167,27,0.08)" stroke-width="1"/>`;
+    html += `</g>`;
+    svg.innerHTML = html;
+  }
+
+  function drawShockRing(ctx, cx, cy, dt, dur, maxR, color, width = 3.2) {
+    if (dt < 0 || dt > dur) return;
+    const p = easeOutCubic(dt / dur);
+    const r = 24 + (maxR - 24) * p;
+    const alpha = Math.pow(1 - clamp(dt / dur), 1.5) * 0.92;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = width * (1 - 0.55 * p);
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 16;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSparkleStar(ctx, x, y, r, color, alpha, rot = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      const ax = Math.cos(a) * r * 1.9;
+      const ay = Math.sin(a) * r * 1.9;
+      const bx = Math.cos(a + Math.PI / 4) * r * 0.45;
+      const by = Math.sin(a + Math.PI / 4) * r * 0.45;
+      if (i === 0) ctx.moveTo(ax, ay);
+      else ctx.lineTo(ax, ay);
+      ctx.lineTo(bx, by);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function renderParticlesAndRings(t, cfg) {
+    const canvas = document.getElementById("fxCanvas");
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Card medallion centers inside 1080x1440 vf-stage:
+    // tripleStage: left=72, width=936, top=332; 3 cards of width=288, gap=36
+    // card centers X: 72+144=216, 72+288+36+144=540, 72+576+72+144=864
+    // medallion center Y inside vf-stage: 332 + ~162 = 494
+    const centers = {
+      like:   { x: 216, y: 492 },
+      save:   { x: 540, y: 492 },
+      follow: { x: 864, y: 492 },
+      key:    { x: 540, y: 1010 },
+      stamp:  { x: 924, y: 1094 },
+    };
+
+    // Shockwave rings for Like, Save, Follow
+    drawShockRing(ctx, centers.like.x, centers.like.y, t - cfg.likeLitAt, 0.54, 152, "#ff4d6d", 3.6);
+    drawShockRing(ctx, centers.like.x, centers.like.y, t - (cfg.likeLitAt + 0.07), 0.58, 184, "#ffd56b", 2.2);
+
+    drawShockRing(ctx, centers.save.x, centers.save.y, t - cfg.saveLitAt, 0.56, 156, "#ffd86b", 3.8);
+    drawShockRing(ctx, centers.save.x, centers.save.y, t - (cfg.saveLitAt + 0.07), 0.60, 190, "#f2a71b", 2.4);
+
+    drawShockRing(ctx, centers.follow.x, centers.follow.y, t - cfg.followLitAt, 0.58, 160, "#ffe48f", 4.0);
+    drawShockRing(ctx, centers.follow.x, centers.follow.y, t - (cfg.followLitAt + 0.08), 0.64, 198, "#f2a71b", 2.4);
+
+    // Gold Key Pop subtle flash ring
+    drawShockRing(ctx, centers.key.x, centers.key.y, t - cfg.keyAt, 0.50, 210, "#ffd86b", 2.5);
+
+    // Stamp slam shockwave ring
+    drawShockRing(ctx, centers.stamp.x, centers.stamp.y, t - (cfg.stampAt + 0.08), 0.42, 130, "#ff3b30", 3.2);
+
+    // Cross lens flare on Save star at ignition
+    const saveFlareDt = t - cfg.saveLitAt;
+    if (saveFlareDt >= 0 && saveFlareDt < 0.34) {
+      const fAlpha = Math.sin(clamp(saveFlareDt / 0.34) * Math.PI);
+      const fSize = 18 + 20 * easeOutCubic(saveFlareDt / 0.20);
+      drawSparkleStar(ctx, centers.save.x, centers.save.y, fSize, "#fff6cc", fAlpha * 0.88, saveFlareDt * 1.4);
+    }
+
+    // Cross lens flare on Follow check at ignition
+    const followFlareDt = t - cfg.followLitAt;
+    if (followFlareDt >= 0 && followFlareDt < 0.34) {
+      const fAlpha = Math.sin(clamp(followFlareDt / 0.34) * Math.PI);
+      const fSize = 16 + 18 * easeOutCubic(followFlareDt / 0.20);
+      drawSparkleStar(ctx, centers.follow.x, centers.follow.y, fSize, "#fff6cc", fAlpha * 0.85, -followFlareDt * 1.2);
+    }
+
+    // All deterministic particles
+    for (let i = 0; i < PARTICLES.length; i++) {
+      const p = PARTICLES[i];
+      const dt = t - p.t0;
+      if (dt < 0 || dt > p.life) continue;
+      const u = dt / p.life;
+      // Exponential deceleration curve
+      const dist = p.speed * (1 - Math.exp(-u * 4.8)) / (1 - Math.exp(-4.8));
+      const x = p.cx + Math.cos(p.angle) * dist;
+      const y = p.cy + Math.sin(p.angle) * dist - u * u * 18; // gentle upward float
+      const alpha = (u < 0.14 ? u / 0.14 : Math.pow(1 - (u - 0.14) / 0.86, 1.45)) * 0.96;
+      const sz = p.size * (1 - 0.45 * u);
+
+      if (p.shape === "spark") {
+        drawSparkleStar(ctx, x, y, sz * 1.15, p.color, alpha, p.angle + dt * 2.5);
+      } else if (p.shape === "ring") {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, sz * 0.95, 0, Math.PI * 2);
+        ctx.strokeStyle = p.color;
+        ctx.globalAlpha = alpha * 0.85;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, sz * 0.72, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = alpha;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+
+  window.initShot5 = function(cfg) {
+    CONFIG = cfg;
+    document.getElementById("modePill").textContent = cfg.mode;
+    document.getElementById("chapterTag").textContent = cfg.chapter;
+    document.getElementById("titleEyebrow").textContent = cfg.eyebrow || "NEXT EPISODE · 05";
+    document.getElementById("titleKey").textContent = cfg.titleKey || "肌肉为什么没掉";
+    document.getElementById("redStamp").textContent = cfg.stamp || "报身高";
+
+    buildTexture();
+
+    // Build deterministic particle bursts
+    PARTICLES = [
+      ...makeBurstGroup(216, 492, cfg.likeLitAt, 22, 1001, ["#ff4d6d", "#ff8fa3", "#ffd56b", "#ffffff"], 148, 0.74),
+      ...makeBurstGroup(540, 492, cfg.saveLitAt, 24, 2002, ["#fff3b0", "#f2a71b", "#ffd86b", "#ffffff"], 156, 0.78),
+      ...makeBurstGroup(864, 492, cfg.followLitAt, 24, 3003, ["#ffe799", "#f2a71b", "#fff6d6", "#ffbe3b"], 162, 0.82),
+      ...makeBurstGroup(540, 1018, cfg.keyAt + 0.04, 16, 4004, ["#ffe799", "#f2a71b", "#ffffff"], 190, 0.65),
+    ];
+  };
+
+  window.renderAt = function(t) {
+    const cfg = CONFIG;
+    const dur = cfg.durationSeconds;
+
+    // 1. Mechanical Shutter (0.0 -> 0.34s)
+    const shP = easeOutQuint(t / 0.34);
+    document.getElementById("shutterTop").style.transform = `translateY(${-shP * 102}%)`;
+    document.getElementById("shutterBot").style.transform = `translateY(${shP * 102}%)`;
+    const flash = t < 0.08 ? (t / 0.08) * 0.55 : clamp(1 - (t - 0.08) / 0.22) * 0.55;
+    document.getElementById("shutterFlash").style.opacity = flash.toFixed(3);
+
+    // 2. Focus corners tighten in (0.0 -> 0.48s)
+    const corP = easeOutBack(t / 0.48, 1.4);
+    const corScale = 1.07 - 0.07 * corP;
+    document.getElementById("vfCorners").style.transform = `scale(${corScale.toFixed(4)})`;
+
+    // 3. Mode pill 3D flip-in (0.14 -> 0.58s)
+    const modeP = easeOutBack((t - 0.14) / 0.44, 1.4);
+    document.getElementById("modePill").style.transform = `rotateX(${((1 - modeP) * -82).toFixed(2)}deg)`;
+    document.getElementById("modePill").style.opacity = clamp((t - 0.12) / 0.18).toFixed(3);
+
+    // 4. Live REC timer starting at 00:29 & blinking red dot
+    const recSec = Math.floor(cfg.recStart + t);
+    const mm = String(Math.floor(recSec / 60)).padStart(2, "0");
+    const ss = String(recSec % 60).padStart(2, "0");
+    document.getElementById("recText").textContent = `REC ${mm}:${ss}`;
+    const blink = Math.sin(t * Math.PI * 2.2) * 0.38 + 0.62;
+    document.getElementById("recDot").style.opacity = blink.toFixed(3);
+
+    // 5. Slow-rotating concentric optical lens rings (texture=1)
+    const texG = document.getElementById("texGroup");
+    if (texG) {
+      const rot = t * 5.5;
+      const sc = 1 + Math.sin(t * 0.8) * 0.025;
+      texG.setAttribute("transform", `translate(540, 560) rotate(${rot.toFixed(2)}) scale(${sc.toFixed(4)})`);
+    }
+
+    // 6. Comment Guide Bar (0.45s enter, 1.15s sheen & key pulse)
+    const cb = document.getElementById("commentBar");
+    const cbIn = easeOutBack((t - cfg.commentAt) / 0.42, 1.35);
+    cb.style.opacity = clamp((t - cfg.commentAt) / 0.18).toFixed(3);
+    cb.style.transform = `translateY(${((1 - cbIn) * 28).toFixed(2)}px) scale(${(0.92 + 0.08 * cbIn).toFixed(4)})`;
+
+    const cbHighlightDt = t - cfg.commentHighlightAt;
+    cb.classList.toggle("lit", cbHighlightDt >= 0);
+    const cbKey = document.getElementById("commentKey");
+    if (cbHighlightDt >= 0 && cbHighlightDt < 0.46) {
+      const bump = Math.sin((cbHighlightDt / 0.46) * Math.PI) * 0.07;
+      cbKey.style.transform = `scale(${(1 + bump).toFixed(4)})`;
+    } else {
+      cbKey.style.transform = "scale(1)";
+    }
+    const cbSheen = document.getElementById("commentSheen");
+    if (cbHighlightDt >= 0 && cbHighlightDt <= 0.65) {
+      const sh = clamp(cbHighlightDt / 0.65);
+      cbSheen.style.left = `${(-55 + sh * 185).toFixed(1)}%`;
+      cbSheen.style.opacity = "1";
+    } else {
+      cbSheen.style.opacity = "0";
+    }
+    // Typing dots subtle wave + blinking input cursor
+    const dotPhase = t * 5.2;
+    document.getElementById("cbDot1").style.opacity = (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(dotPhase))).toFixed(2);
+    document.getElementById("cbDot2").style.opacity = (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(dotPhase - 1.1))).toFixed(2);
+    document.getElementById("cbDot3").style.opacity = (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(dotPhase - 2.2))).toFixed(2);
+    document.getElementById("commentCursor").style.opacity = (Math.sin(t * Math.PI * 3.0) > -0.2 ? 0.92 : 0.15).toFixed(2);
+
+    // 7. Triple Action Cards (Like -> Collect -> Follow)
+    // Helper for card entry + sheen + "+1" float
+    function updateCardShell(cardId, sheenId, p1Id, enterAt, litAt, litClass) {
+      const card = document.getElementById(cardId);
+      const inP = easeOutBack((t - enterAt) / 0.36, 1.5);
+      card.style.opacity = clamp((t - enterAt) / 0.16).toFixed(3);
+      const dy = (1 - inP) * 44;
+      let sc = 0.84 + 0.16 * inP;
+      const litDt = t - litAt;
+      if (litDt >= 0 && litDt < 0.28) {
+        // Tactile tap recoil -> bounce
+        const u = litDt / 0.28;
+        sc *= u < 0.32 ? (1 - 0.05 * (u / 0.32)) : (0.95 + 0.08 * Math.sin(((u - 0.32) / 0.68) * Math.PI));
+      }
+      card.style.transform = `translateY(${dy.toFixed(2)}px) scale(${sc.toFixed(4)})`;
+      card.classList.toggle(litClass, litDt >= 0);
+
+      const sheen = document.getElementById(sheenId);
+      if (litDt >= 0.04 && litDt <= 0.62) {
+        const sh = clamp((litDt - 0.04) / 0.58);
+        sheen.style.left = `${(-75 + sh * 240).toFixed(1)}%`;
+        sheen.style.opacity = "1";
+      } else {
+        sheen.style.opacity = "0";
+      }
+
+      const p1 = document.getElementById(p1Id);
+      if (litDt >= 0) {
+        const p1u = clamp(litDt / 0.45);
+        p1.style.opacity = (litDt < 0.12 ? litDt / 0.12 : 1).toFixed(3);
+        p1.style.transform = `translateY(${(-easeOutBack(p1u, 1.4) * 10).toFixed(2)}px) scale(${(0.5 + 0.5 * easeOutBack(p1u, 1.8)).toFixed(3)})`;
+      } else {
+        p1.style.opacity = "0";
+      }
+    }
+
+    // 7A. Card 1: LIKE
+    updateCardShell("cardLike", "sheenLike", "p1Like", cfg.likeAt, cfg.likeLitAt, "like-lit");
+    const likeDt = t - cfg.likeLitAt;
+    const heartEl = document.getElementById("svgLike");
+    const heartPath = document.getElementById("heartPath");
+    const pillLike = document.getElementById("pillLike");
+    const subLike = document.getElementById("subLike");
+    if (likeDt >= 0) {
+      const pop = likeDt < 0.38 ? easeOutBack(likeDt / 0.38, 2.2) : 1.0;
+      const beat = likeDt < 0.40 ? (1 + 0.24 * Math.sin(clamp(likeDt / 0.40) * Math.PI) * (1 - likeDt / 0.40)) : (1 + 0.025 * Math.sin((likeDt - 0.4) * 4.5));
+      heartEl.style.transform = `scale(${(pop * beat).toFixed(4)})`;
+      heartPath.setAttribute("fill", "url(#heartGrad)");
+      heartPath.setAttribute("stroke", "#ffd56b");
+      heartPath.setAttribute("stroke-width", "3.0");
+      pillLike.textContent = "已点赞 ♥";
+      pillLike.className = "act-pill like-active";
+      subLike.textContent = "LIKED · 收到";
+      subLike.className = "act-sub sub-like-lit";
+    } else {
+      heartEl.style.transform = "scale(1)";
+      heartPath.setAttribute("fill", "rgba(255,255,255,0.06)");
+      heartPath.setAttribute("stroke", "rgba(255,255,255,0.52)");
+      heartPath.setAttribute("stroke-width", "3.2");
+      pillLike.textContent = "点赞";
+      pillLike.className = "act-pill";
+      subLike.textContent = "TAP LIKE";
+      subLike.className = "act-sub";
+    }
+
+    // 7B. Card 2: SAVE / COLLECT
+    updateCardShell("cardSave", "sheenSave", "p1Save", cfg.saveAt, cfg.saveLitAt, "save-lit");
+    const saveDt = t - cfg.saveLitAt;
+    const starEl = document.getElementById("svgSave");
+    const starPoly = document.getElementById("starPoly");
+    const pillSave = document.getElementById("pillSave");
+    const subSave = document.getElementById("subSave");
+    if (saveDt >= 0) {
+      const sp = easeOutBack(saveDt / 0.42, 2.0);
+      const rot = (1 - clamp(saveDt / 0.34)) * -24;
+      const sc = saveDt < 0.42 ? (0.72 + 0.28 * sp) : (1 + 0.025 * Math.sin((saveDt - 0.42) * 4.5));
+      starEl.style.transform = `scale(${sc.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
+      starPoly.setAttribute("fill", "url(#starGrad)");
+      starPoly.setAttribute("stroke", "#fff5c0");
+      starPoly.setAttribute("stroke-width", "2.8");
+      pillSave.textContent = "已收藏 ★";
+      pillSave.className = "act-pill save-active";
+      subSave.textContent = "SAVED · 干货";
+      subSave.className = "act-sub sub-gold-lit";
+    } else {
+      starEl.style.transform = "scale(1) rotate(0deg)";
+      starPoly.setAttribute("fill", "rgba(255,255,255,0.06)");
+      starPoly.setAttribute("stroke", "rgba(255,255,255,0.52)");
+      starPoly.setAttribute("stroke-width", "3.2");
+      pillSave.textContent = "收藏";
+      pillSave.className = "act-pill";
+      subSave.textContent = "ADD TO LIST";
+      subSave.className = "act-sub";
+    }
+
+    // 7C. Card 3: FOLLOW -> 已关注 ✓ & 进合集 ✓
+    updateCardShell("cardFollow", "sheenFollow", "p1Follow", cfg.followAt, cfg.followLitAt, "follow-lit");
+    const followDt = t - cfg.followLitAt;
+    const plusSvg = document.getElementById("svgFollowPlus");
+    const checkSvg = document.getElementById("svgFollowCheck");
+    const checkPath = document.getElementById("followCheckPath");
+    const pillFollow = document.getElementById("pillFollow");
+    const subFollow = document.getElementById("subFollow");
+    if (followDt >= 0) {
+      const swP = easeOutCubic(followDt / 0.22);
+      plusSvg.style.opacity = (1 - swP).toFixed(3);
+      plusSvg.style.transform = `scale(${(1 - 0.35 * swP).toFixed(3)}) rotate(${(swP * 90).toFixed(1)}deg)`;
+      checkSvg.style.opacity = swP.toFixed(3);
+      const ckScale = easeOutBack(followDt / 0.36, 1.8);
+      checkSvg.style.transform = `scale(${(0.7 + 0.3 * ckScale).toFixed(4)})`;
+      const drawP = easeOutCubic((followDt - 0.04) / 0.26);
+      checkPath.style.strokeDashoffset = (52 * (1 - drawP)).toFixed(1);
+
+      pillFollow.textContent = "已关注 ✓";
+      pillFollow.className = "act-pill follow-done";
+      const btnBounce = followDt < 0.26 ? (0.90 + 0.10 * easeOutBack(followDt / 0.26, 2.0)) : 1.0;
+      pillFollow.style.transform = `scale(${btnBounce.toFixed(4)})`;
+      subFollow.textContent = "进合集 ✓";
+      subFollow.className = "act-sub sub-gold-lit";
+    } else {
+      plusSvg.style.opacity = "1";
+      plusSvg.style.transform = "scale(1) rotate(0deg)";
+      checkSvg.style.opacity = "0";
+      checkPath.style.strokeDashoffset = "52";
+      pillFollow.textContent = "+ 关注";
+      pillFollow.className = "act-pill follow-cta";
+      pillFollow.style.transform = "scale(1)";
+      subFollow.textContent = "EP01 合集";
+      subFollow.className = "act-sub";
+    }
+
+    // 7D. Connecting Combo Rail
+    const rail = document.getElementById("comboRail");
+    rail.style.opacity = clamp((t - cfg.likeAt) / 0.3).toFixed(3);
+    let comboPct = 0;
+    if (t >= cfg.followLitAt) {
+      comboPct = 66 + 34 * easeOutCubic((t - cfg.followLitAt) / 0.28);
+    } else if (t >= cfg.saveLitAt) {
+      comboPct = 33 + 33 * easeOutCubic((t - cfg.saveLitAt) / 0.28);
+    } else if (t >= cfg.likeLitAt) {
+      comboPct = 33 * easeOutCubic((t - cfg.likeLitAt) / 0.28);
+    }
+    document.getElementById("comboLineLeft").style.width = `${comboPct.toFixed(1)}%`;
+    document.getElementById("comboLineRight").style.width = `${comboPct.toFixed(1)}%`;
+    document.getElementById("comboLabel").textContent =
+      t >= cfg.followLitAt ? "TRIPLE LOCKED · 三连已解锁" : "TRIPLE COMBO · 一键三连";
+
+    // 8. Lower Next Episode Title Card + Typewriter + Gold Key Pop + Underline Sweep + Red Stamp Slam
+    const tb = document.getElementById("titleBar");
+    const tbP = easeOutBack((t - cfg.titleAt) / 0.42, 1.2);
+    tb.style.opacity = clamp((t - cfg.titleAt) / 0.20).toFixed(3);
+    tb.style.transform = `translateY(${((1 - tbP) * 34).toFixed(2)}px) scaleX(${(0.86 + 0.14 * tbP).toFixed(4)})`;
+
+    const fullW = cfg.title || "";
+    const wElapsed = Math.max(0, t - (cfg.titleAt + 0.10));
+    const chars = Math.min(fullW.length, Math.floor(wElapsed * 18));
+    document.getElementById("titleWhite").textContent = fullW.slice(0, chars);
+
+    // Gold Key Pop + Underline Sweep + Glint
+    const kT = t - cfg.keyAt;
+    const kP = easeOutBack(kT / 0.38, 2.0);
+    const kw = document.getElementById("titleKeyWrap");
+    kw.style.opacity = clamp(kT / 0.12).toFixed(3);
+    kw.style.transform = `scale(${(0.42 + 0.58 * kP).toFixed(4)}) translateY(${((1 - kP) * -14).toFixed(2)}px)`;
+    const ulP = easeOutCubic((kT - 0.12) / 0.34);
+    document.getElementById("titleUnderline").style.transform = `scaleX(${ulP.toFixed(4)})`;
+    const glintP = clamp((kT - 0.24) / 0.42);
+    document.getElementById("underlineGlint").style.left = `${(-35 + glintP * 170).toFixed(1)}%`;
+
+    // Red Stamp Slam + Stage Micro-Shake
+    let stageShakeX = 0, stageShakeY = 0;
+    const sT = t - cfg.stampAt;
+    const sEl = document.getElementById("redStamp");
+    if (sT < 0) {
+      sEl.style.opacity = "0";
+    } else {
+      const sP = easeOutCubic(sT / 0.18);
+      const sc = 2.45 - 1.45 * sP;
+      const rot = -14 + (1 - sP) * 11;
+      sEl.style.opacity = clamp(sT / 0.08).toFixed(3);
+      sEl.style.transform = `rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+      if (sT >= 0.08 && sT < 0.32) {
+        const decay = 1 - (sT - 0.08) / 0.24;
+        stageShakeX = Math.sin(sT * 110) * 6 * decay;
+        stageShakeY = Math.cos(sT * 130) * 5 * decay;
+      }
+    }
+    document.getElementById("vfStage").style.transform = `translate(${stageShakeX.toFixed(2)}px, ${stageShakeY.toFixed(2)}px)`;
+
+    // Render deterministic FX canvas particles & shockwaves
+    renderParticlesAndRings(t, cfg);
+
+    // 9. Bottom Kit-2 Capsule Subtitle
+    const subEl = document.getElementById("capsuleSub");
+    const activeSub = (cfg.subtitles || []).find(s => t >= s.start && t < s.end)
+      || (cfg.subtitles || [])[cfg.subtitles.length - 1];
+    if (activeSub) {
+      const subP = easeOutBack((t - activeSub.start) / 0.24, 1.3);
+      subEl.innerHTML = activeSub.html;
+      subEl.style.opacity = clamp((t - activeSub.start) / 0.12).toFixed(3);
+      subEl.style.transform = `translateY(${((1 - subP) * 14).toFixed(2)}px) scale(${(0.95 + 0.05 * subP).toFixed(4)})`;
+    }
+
+    // Progress Bar
+    document.getElementById("progressFill").style.width = `${(clamp(t / dur) * 100).toFixed(2)}%`;
+  };
+</script>
+</body>
+</html>

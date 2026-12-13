@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>EP01 Shot 2 v3 - Viewfinder Black-Gold 9:16 with Subtle Diet Mini-Animations</title>
+<style>
+  @font-face {
+    font-family: "NotoSansSC";
+    src: local("Noto Sans SC"), url("file:///C:/Windows/Fonts/NotoSansSC-VF.ttf") format("truetype");
+    font-weight: 100 900;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #000000;
+    font-family: "NotoSansSC", "Microsoft YaHei", "SimHei", sans-serif;
+    color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .canvas-9x16 {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    background: #000000;
+    overflow: hidden;
+  }
+
+  /* Top 9:16 series header */
+  .series-top-bar {
+    position: absolute;
+    top: 96px;
+    left: 54px;
+    right: 54px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    opacity: 0.72;
+    font-size: 22px;
+    letter-spacing: 0.14em;
+    color: rgba(242, 167, 27, 0.85);
+    font-weight: 600;
+  }
+  .series-top-bar .series-tag {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .series-top-bar .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f2a71b;
+    box-shadow: 0 0 10px #f2a71b;
+  }
+  .series-top-bar .ep-code {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 20px;
+    color: rgba(255, 255, 255, 0.55);
+    letter-spacing: 0.18em;
+  }
+
+  /* Core 3:4 (1080x1440) Viewfinder Stage */
+  .vf-stage {
+    position: absolute;
+    left: 0;
+    top: 164px;
+    width: 1080px;
+    height: 1440px;
+    background: #000000;
+    overflow: hidden;
+    border-top: 1.5px solid rgba(242, 167, 27, 0.34);
+    border-bottom: 1.5px solid rgba(242, 167, 27, 0.34);
+  }
+
+  .bg-texture {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Camera Viewfinder Outer Corner Brackets */
+  .vf-frame-corners {
+    position: absolute;
+    inset: 24px;
+    pointer-events: none;
+    z-index: 25;
+  }
+  .vf-corner {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+    border-color: #f2a71b;
+    border-style: solid;
+    border-width: 0;
+  }
+  .vf-corner.tl { top: 0; left: 0; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 6px; }
+  .vf-corner.tr { top: 0; right: 0; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 6px; }
+  .vf-corner.bl { bottom: 0; left: 0; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 6px; }
+  .vf-corner.br { bottom: 0; right: 0; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 6px; }
+
+  /* Top Camera HUD inside 3:4 stage */
+  .vf-top-hud {
+    position: absolute;
+    top: 42px;
+    left: 56px;
+    right: 56px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+  }
+
+  .rec-pill {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(7, 11, 18, 0.72);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+  }
+  .rec-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ff3b30;
+    box-shadow: 0 0 14px #ff3b30;
+  }
+
+  .mode-wrap {
+    perspective: 600px;
+  }
+  .mode-pill {
+    padding: 9px 34px;
+    border-radius: 12px;
+    border: 2.5px solid #f2a71b;
+    background: rgba(242, 167, 27, 0.15);
+    color: #f2a71b;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-indent: 0.16em;
+    box-shadow: 0 0 24px rgba(242, 167, 27, 0.24);
+    transform-origin: center top;
+  }
+
+  .chapter-tag {
+    padding: 9px 20px;
+    border-radius: 10px;
+    background: rgba(7, 11, 18, 0.72);
+    border: 1.5px solid rgba(242, 167, 27, 0.42);
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  /* Bottom Camera Telemetry inside 3:4 stage */
+  .vf-bottom-hud {
+    position: absolute;
+    bottom: 36px;
+    left: 56px;
+    right: 56px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 21px;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.48);
+    z-index: 20;
+  }
+  .vf-bottom-hud .gold-txt {
+    color: #f2a71b;
+    font-weight: 700;
+  }
+  .battery-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bat-box {
+    width: 34px;
+    height: 16px;
+    border: 2px solid rgba(242, 167, 27, 0.8);
+    border-radius: 3px;
+    padding: 2px;
+    display: flex;
+    align-items: center;
+  }
+  .bat-fill {
+    width: 82%;
+    height: 100%;
+    background: #f2a71b;
+  }
+
+  /* Right-side Subject Frame (448 x 588) hosting the 3 compact mini-animations */
+  .subject-frame {
+    position: absolute;
+    left: 560px;
+    top: 170px;
+    width: 448px;
+    height: 588px;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 3px solid #f2a71b;
+    background: radial-gradient(circle at 50% 48%, #0a0e16 0%, #04060a 72%, #000000 100%);
+    box-shadow:
+      0 22px 60px rgba(0, 0, 0, 0.65),
+      0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+    z-index: 12;
+  }
+
+  /* Focus Reticle inside Subject Frame */
+  .focus-reticle {
+    position: absolute;
+    inset: 18px;
+    pointer-events: none;
+    z-index: 8;
+  }
+  .fr-c {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-color: rgba(242, 167, 27, 0.92);
+    border-style: solid;
+    border-width: 0;
+  }
+  .fr-c.tl { top: 0; left: 0; border-top-width: 3px; border-left-width: 3px; }
+  .fr-c.tr { top: 0; right: 0; border-top-width: 3px; border-right-width: 3px; }
+  .fr-c.bl { bottom: 0; left: 0; border-bottom-width: 3px; border-left-width: 3px; }
+  .fr-c.br { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; }
+
+  .af-badge {
+    position: absolute;
+    bottom: 14px;
+    left: 16px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: rgba(7, 11, 18, 0.78);
+    border: 1px solid rgba(242, 167, 27, 0.55);
+    color: #f2a71b;
+    font-family: "Consolas", monospace;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    z-index: 9;
+  }
+
+  /* Compact Mini-Animation Stage (generous breathing room so animations feel restrained & neat) */
+  .mini-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .mini-scene {
+    position: absolute;
+    width: 256px;
+    height: 276px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform-origin: center center;
+  }
+
+  /* Layout 2: Left 3 Checklist / Contrast Cards */
+  .cards-col {
+    position: absolute;
+    left: 72px;
+    top: 170px;
+    width: 452px;
+    height: 588px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 28px;
+    z-index: 15;
+  }
+
+  .info-card {
+    position: relative;
+    width: 100%;
+    height: 158px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, rgba(11, 15, 24, 0.96) 0%, rgba(18, 24, 36, 0.94) 100%);
+    border: 2.5px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    opacity: 0;
+  }
+  .info-card.positive-active {
+    border-color: #ffffff;
+    background: linear-gradient(135deg, #0d1320 0%, #1d1609 100%);
+    box-shadow:
+      0 18px 42px rgba(0, 0, 0, 0.55),
+      0 0 28px rgba(242, 167, 27, 0.5);
+  }
+  .card-num {
+    position: absolute;
+    top: 14px;
+    left: 24px;
+    font-family: "Consolas", monospace;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: rgba(242, 167, 27, 0.65);
+  }
+  .card-text {
+    font-size: 46px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    color: #ffffff;
+    margin-top: 14px;
+    position: relative;
+    z-index: 2;
+    white-space: nowrap;
+  }
+  .card-mark-slot {
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 10px;
+    position: relative;
+    z-index: 4;
+  }
+  .strike-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .card-sheen {
+    position: absolute;
+    top: -40%;
+    left: -60%;
+    width: 45%;
+    height: 180%;
+    background: linear-gradient(90deg, transparent, rgba(255, 240, 180, 0.42), transparent);
+    transform: rotate(22deg);
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* Title Bar & Keyword & Stamp (Lower half of 3:4 viewfinder) */
+  .title-zone {
+    position: absolute;
+    left: 68px;
+    right: 68px;
+    top: 838px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 18;
+  }
+  .title-bar {
+    position: relative;
+    width: 100%;
+    min-height: 184px;
+    border-radius: 26px;
+    background: linear-gradient(135deg, rgba(9, 13, 21, 0.96) 0%, rgba(16, 22, 34, 0.95) 100%);
+    border: 2.5px solid rgba(242, 167, 27, 0.72);
+    box-shadow:
+      0 22px 54px rgba(0, 0, 0, 0.62),
+      inset 0 1px 0 rgba(255, 232, 160, 0.28);
+    padding: 34px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    transform-origin: center center;
+    opacity: 0;
+  }
+  .title-eyebrow {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    color: rgba(242, 167, 27, 0.82);
+    text-transform: uppercase;
+  }
+  .title-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+  .title-white {
+    font-size: 52px;
+    font-weight: 800;
+    color: #f4f6fa;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .title-key-wrap {
+    position: relative;
+    display: inline-block;
+    transform-origin: center center;
+    opacity: 0;
+  }
+  .title-key {
+    font-size: 62px;
+    font-weight: 900;
+    background: linear-gradient(180deg, #ffe38a 0%, #f2a71b 60%, #d98208 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 16px rgba(242, 167, 27, 0.42));
+    white-space: nowrap;
+  }
+  .title-underline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 7px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #ffd86b, #f2a71b);
+    transform-origin: left center;
+    transform: scaleX(0);
+    box-shadow: 0 0 14px rgba(242, 167, 27, 0.7);
+  }
+
+  /* Red Tilted Seal Stamp */
+  .red-stamp {
+    position: absolute;
+    right: -14px;
+    bottom: -36px;
+    padding: 10px 26px;
+    border: 5px solid #ff3b30;
+    border-radius: 12px;
+    background: rgba(255, 59, 48, 0.14);
+    color: #ff3b30;
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-indent: 0.12em;
+    box-shadow:
+      0 0 0 2px rgba(255, 59, 48, 0.35) inset,
+      0 10px 26px rgba(255, 59, 48, 0.35);
+    transform-origin: center center;
+    opacity: 0;
+    z-index: 22;
+  }
+
+  /* Mechanical Shutter Overlay */
+  .shutter-top, .shutter-bot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background: #05070c;
+    z-index: 40;
+    pointer-events: none;
+  }
+  .shutter-top {
+    top: 0;
+    border-bottom: 3px solid #f2a71b;
+  }
+  .shutter-bot {
+    bottom: 0;
+    border-top: 3px solid #f2a71b;
+  }
+  .shutter-flash {
+    position: absolute;
+    inset: 0;
+    background: #fff6dc;
+    opacity: 0;
+    z-index: 39;
+    pointer-events: none;
+  }
+
+  /* Bottom 9:16 Kit-2 Style Capsule Subtitle Zone */
+  .subtitle-zone {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: 1646px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    z-index: 30;
+  }
+  .capsule-sub {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 38px;
+    border-radius: 999px;
+    background: rgba(14, 19, 30, 0.94);
+    border: 2px solid rgba(242, 167, 27, 0.52);
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.65),
+      0 0 24px rgba(242, 167, 27, 0.14);
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #f2f4f8;
+    white-space: nowrap;
+  }
+  .capsule-sub .hl {
+    color: #f2a71b;
+    font-weight: 900;
+    margin: 0 4px;
+    text-shadow: 0 0 18px rgba(242, 167, 27, 0.45);
+  }
+  .progress-track {
+    width: 420px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f2a71b, #ffe082);
+    border-radius: 999px;
+  }
+</style>
+</head>
+<body>
+<div class="canvas-9x16" id="root">
+  <!-- Top 9:16 Safe Margin Header -->
+  <div class="series-top-bar">
+    <div class="series-tag">
+      <span class="dot"></span>
+      <span>渡川～ · 瘦子干净增肌 14 个月实录</span>
+    </div>
+    <span class="ep-code">EP01 // 9:16</span>
+  </div>
+
+  <!-- Core 1080x1440 Black-Gold Viewfinder Stage -->
+  <div class="vf-stage" id="vfStage">
+    <!-- Animated SVG Texture -->
+    <svg class="bg-texture" id="bgTexture" viewBox="0 0 1080 1440" xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <!-- Corner Brackets -->
+    <div class="vf-frame-corners" id="vfCorners">
+      <div class="vf-corner tl"></div>
+      <div class="vf-corner tr"></div>
+      <div class="vf-corner bl"></div>
+      <div class="vf-corner br"></div>
+    </div>
+
+    <!-- Top Camera HUD -->
+    <div class="vf-top-hud">
+      <div class="rec-pill">
+        <span class="rec-dot" id="recDot"></span>
+        <span id="recText">REC 00:11</span>
+      </div>
+      <div class="mode-wrap">
+        <div class="mode-pill" id="modePill">人像</div>
+      </div>
+      <div class="chapter-tag" id="chapterTag">饮食核心</div>
+    </div>
+
+    <!-- Right-side Subject Frame with 3 Compact Mini-Animations -->
+    <div class="subject-frame" id="subjectFrame">
+      <div class="mini-stage">
+
+        <!-- SCENE 1: 计算热量小动画 (Compact Calorie Calculator + Gram Tag) -->
+        <div class="mini-scene" id="sceneCalc">
+          <svg width="256" height="276" viewBox="0 0 256 276" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="calcBody" x1="48" y1="36" x2="196" y2="244" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1a2232"/>
+                <stop offset="100%" stop-color="#0f141f"/>
+              </linearGradient>
+              <linearGradient id="calcLcd" x1="64" y1="54" x2="180" y2="112" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#091018"/>
+                <stop offset="100%" stop-color="#0d1722"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Soft ambient halo -->
+            <circle cx="126" cy="144" r="92" fill="rgba(242,167,27,0.06)" id="calcHalo"/>
+
+            <!-- Calculator body -->
+            <g id="calcGroup" transform="translate(-4, 0) rotate(-2 122 144)">
+              <rect x="48" y="38" width="148" height="202" rx="20" fill="url(#calcBody)" stroke="rgba(242,167,27,0.48)" stroke-width="2.2"/>
+              <rect x="53" y="43" width="138" height="192" rx="16" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+              <!-- LCD Screen -->
+              <rect x="64" y="54" width="116" height="58" rx="10" fill="url(#calcLcd)" stroke="rgba(242,167,27,0.32)" stroke-width="1.5"/>
+              <text x="72" y="72" fill="rgba(255,255,255,0.45)" font-family="Consolas, monospace" font-size="11" font-weight="700" id="calcFormula">185g × 1.65</text>
+              <text x="171" y="99" text-anchor="end" fill="#f2a71b" font-family="Consolas, monospace" font-size="24" font-weight="700" id="calcVal">185</text>
+              <text x="72" y="100" fill="rgba(242,167,27,0.72)" font-family="Consolas, monospace" font-size="11" font-weight="700" id="calcUnit">kcal</text>
+
+              <!-- 3x3 Minimal Keypad -->
+              <g id="key-0">
+                <rect x="64" y="126" width="33" height="26" rx="6" fill="#1e2738" stroke="rgba(255,255,255,0.10)" stroke-width="1.2" id="keyBg-0"/>
+                <text x="80.5" y="144" text-anchor="middle" fill="#cbd5e1" font-family="Consolas, monospace" font-size="14" font-weight="700">7</text>
+              </g>
+              <g id="key-1">
+                <rect x="105.5" y="126" width="33" height="26" rx="6" fill="#1e2738" stroke="rgba(255,255,255,0.10)" stroke-width="1.2" id="keyBg-1"/>
+                <text x="122" y="144" text-anchor="middle" fill="#cbd5e1" font-family="Consolas, monospace" font-size="14" font-weight="700">8</text>
+              </g>
+              <g id="key-2">
+                <rect x="147" y="126" width="33" height="26" rx="6" fill="#252015" stroke="rgba(242,167,27,0.35)" stroke-width="1.2" id="keyBg-2"/>
+                <text x="163.5" y="144" text-anchor="middle" fill="#f2a71b" font-family="Consolas, monospace" font-size="15" font-weight="700">+</text>
+              </g>
+
+              <g id="key-3">
+                <rect x="64" y="160" width="33" height="26" rx="6" fill="#1e2738" stroke="rgba(255,255,255,0.10)" stroke-width="1.2" id="keyBg-3"/>
+                <text x="80.5" y="178" text-anchor="middle" fill="#cbd5e1" font-family="Consolas, monospace" font-size="14" font-weight="700">4</text>
+              </g>
+              <g id="key-4">
+                <rect x="105.5" y="160" width="33" height="26" rx="6" fill="#1e2738" stroke="rgba(255,255,255,0.10)" stroke-width="1.2" id="keyBg-4"/>
+                <text x="122" y="178" text-anchor="middle" fill="#cbd5e1" font-family="Consolas, monospace" font-size="14" font-weight="700">5</text>
+              </g>
+              <g id="key-5">
+                <rect x="147" y="160" width="33" height="26" rx="6" fill="#252015" stroke="rgba(242,167,27,0.35)" stroke-width="1.2" id="keyBg-5"/>
+                <text x="163.5" y="178" text-anchor="middle" fill="#f2a71b" font-family="Consolas, monospace" font-size="14" font-weight="700">×</text>
+              </g>
+
+              <g id="key-6">
+                <rect x="64" y="194" width="33" height="26" rx="6" fill="#1e2738" stroke="rgba(255,255,255,0.10)" stroke-width="1.2" id="keyBg-6"/>
+                <text x="80.5" y="212" text-anchor="middle" fill="#cbd5e1" font-family="Consolas, monospace" font-size="14" font-weight="700">1</text>
+              </g>
+              <g id="key-7">
+                <rect x="105.5" y="194" width="33" height="26" rx="6" fill="#1e2738" stroke="rgba(255,255,255,0.10)" stroke-width="1.2" id="keyBg-7"/>
+                <text x="122" y="212" text-anchor="middle" fill="#cbd5e1" font-family="Consolas, monospace" font-size="14" font-weight="700">.</text>
+              </g>
+              <g id="key-8">
+                <rect x="147" y="194" width="33" height="26" rx="6" fill="rgba(242,167,27,0.22)" stroke="rgba(242,167,27,0.65)" stroke-width="1.3" id="keyBg-8"/>
+                <text x="163.5" y="212" text-anchor="middle" fill="#ffd875" font-family="Consolas, monospace" font-size="15" font-weight="700">=</text>
+              </g>
+            </g>
+
+            <!-- Small floating gram-scale pill at top-right -->
+            <g id="gramBadge">
+              <rect x="144" y="22" width="84" height="30" rx="15" fill="#111826" stroke="rgba(242,167,27,0.55)" stroke-width="1.5"/>
+              <circle cx="160" cy="37" r="4" fill="#f2a71b"/>
+              <text x="170" y="42" fill="#f8fafc" font-family="Consolas, monospace" font-size="13" font-weight="700" id="gramText">185g</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- SCENE 2: 吃水煮菜小动画 (Chopsticks Nibbling Plain Boiled Broccoli over Bowl) -->
+        <div class="mini-scene" id="sceneVeg">
+          <svg width="256" height="276" viewBox="0 0 256 276" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Mask for lifted broccoli floret getting eaten cleanly in 2 scalloped bites (no floating slivers) -->
+              <mask id="broccoliBiteMask">
+                <rect x="0" y="0" width="256" height="276" fill="white"/>
+                <!-- Bite 1 scalloped tooth-cut (left side of broccoli crown) -->
+                <g id="biteGroup1" transform="scale(0)" style="transform-origin: 104px 84px;">
+                  <circle cx="101" cy="79" r="14" fill="black"/>
+                  <circle cx="104" cy="91" r="12" fill="black"/>
+                </g>
+                <!-- Bite 2 scalloped tooth-cut (top-center of broccoli crown, leaving right lobe attached to stem) -->
+                <g id="biteGroup2" transform="scale(0)" style="transform-origin: 118px 79px;">
+                  <circle cx="116" cy="74" r="15" fill="black"/>
+                  <circle cx="122" cy="84" r="12" fill="black"/>
+                </g>
+              </mask>
+              <linearGradient id="plainBowl" x1="52" y1="158" x2="204" y2="232" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1e2736"/>
+                <stop offset="100%" stop-color="#101622"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Soft muted cool ambient -->
+            <circle cx="128" cy="156" r="86" fill="rgba(120,165,140,0.06)"/>
+
+            <!-- Bowl back rim & plain water surface -->
+            <ellipse cx="128" cy="166" rx="74" ry="20" fill="#0d141e" stroke="rgba(203,213,225,0.32)" stroke-width="2"/>
+            <ellipse cx="128" cy="169" rx="64" ry="14" fill="rgba(148,184,175,0.12)"/>
+
+            <!-- Boiled greens sitting in the bowl (plain muted greens, zero oil) -->
+            <g id="bowlGreens">
+              <!-- Bok choy leaf left -->
+              <path d="M74 166 C68 144, 92 134, 106 154 C112 162, 98 172, 74 166 Z" fill="#4d8b63" stroke="#2f5c40" stroke-width="1.5"/>
+              <path d="M84 165 C84 154, 92 148, 98 156" stroke="#8ec49e" stroke-width="2" stroke-linecap="round"/>
+              <!-- Bok choy leaf right -->
+              <path d="M180 165 C186 145, 162 136, 148 154 C142 162, 156 172, 180 165 Z" fill="#57966d" stroke="#2f5c40" stroke-width="1.5"/>
+              <!-- Broccoli floret in bowl -->
+              <path d="M122 168 L126 154 L134 154 L136 168 Z" fill="#88b88c"/>
+              <circle cx="120" cy="151" r="11" fill="#467f58"/>
+              <circle cx="131" cy="147" r="12" fill="#528e65"/>
+              <circle cx="141" cy="153" r="10" fill="#437954"/>
+              <!-- Plain water ripple lines -->
+              <path d="M88 172 Q108 176 128 172" stroke="rgba(203,225,225,0.28)" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M138 174 Q154 177 168 173" stroke="rgba(203,225,225,0.24)" stroke-width="1.4" stroke-linecap="round"/>
+            </g>
+
+            <!-- Lifted piece of boiled broccoli + chopsticks (Eating action!) -->
+            <g id="chopstickLiftGroup">
+              <!-- Upper chopstick (behind stem slightly) -->
+              <line x1="224" y1="42" x2="122" y2="96" stroke="#cfa36e" stroke-width="4.5" stroke-linecap="round"/>
+
+              <!-- Lifted Boiled Broccoli Piece (masked by bite cuts) -->
+              <g mask="url(#broccoliBiteMask)" id="liftedBroccoli">
+                <!-- Pale green broccoli stalk connected firmly to right-center -->
+                <path d="M116 94 L129 94 L132 117 C132 120, 114 120, 114 117 Z" fill="#9bc59d" stroke="#5f8f66" stroke-width="1.4"/>
+                <path d="M119 95 L117 108 M126 95 L128 108" stroke="#76a57b" stroke-width="1.3" stroke-linecap="round"/>
+                <!-- Fluffy broccoli crown -->
+                <circle cx="108" cy="87" r="12.5" fill="#48825a"/>
+                <circle cx="120" cy="80" r="14" fill="#58986c"/>
+                <circle cx="132" cy="89" r="12" fill="#48825a"/>
+                <circle cx="122" cy="92" r="10.5" fill="#63a477"/>
+                <!-- Subtle floret texture dots -->
+                <circle cx="117" cy="76" r="1.6" fill="#88c399"/>
+                <circle cx="127" cy="83" r="1.6" fill="#88c399"/>
+                <circle cx="134" cy="88" r="1.5" fill="#88c399"/>
+                <circle cx="106" cy="85" r="1.5" fill="#88c399"/>
+              </g>
+
+              <!-- Crisp tiny bite-spark lines on left of broccoli during each nibble -->
+              <g id="nibbleTicks" opacity="0">
+                <line x1="86" y1="77" x2="93" y2="81" stroke="#a7d7b4" stroke-width="2" stroke-linecap="round"/>
+                <line x1="84" y1="88" x2="92" y2="88" stroke="#a7d7b4" stroke-width="2" stroke-linecap="round"/>
+              </g>
+
+              <!-- Lower chopstick clamping front -->
+              <line x1="230" y1="56" x2="124" y2="103" stroke="#dfba88" stroke-width="4.5" stroke-linecap="round"/>
+            </g>
+
+            <!-- Tiny nibble crumbs (appear briefly on bite 1 & bite 2) -->
+            <g id="vegCrumbs" opacity="0">
+              <circle cx="98" cy="92" r="2.3" fill="#68a87b" id="crumb1"/>
+              <circle cx="92" cy="84" r="1.8" fill="#88c399" id="crumb2"/>
+            </g>
+
+            <!-- Subtle reluctant sweat drop / plainness cue -->
+            <g id="vegSweat" opacity="0">
+              <path d="M78 72 C78 72, 72 81, 72 85 C72 88.3, 74.7 91, 78 91 C81.3 91, 84 88.3, 84 85 C84 81, 78 72, 78 72 Z"
+                    fill="rgba(148,197,235,0.65)" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+            </g>
+
+            <!-- Bowl front body covering lower edges cleanly -->
+            <path d="M54 166 C56 212, 86 232, 128 232 C170 232, 200 212, 202 166 C180 181, 76 181, 54 166 Z"
+                  fill="url(#plainBowl)" stroke="rgba(203,213,225,0.38)" stroke-width="2"/>
+            <!-- Bowl foot -->
+            <path d="M98 230 L102 239 L154 239 L158 230" fill="#121926" stroke="rgba(203,213,225,0.28)" stroke-width="1.6"/>
+          </svg>
+        </div>
+
+        <!-- SCENE 3: 鸡腿饭冒着热气的小动画 (Warm Chicken Leg Rice Bowl + Gentle Steam) -->
+        <div class="mini-scene" id="sceneMeal">
+          <svg width="256" height="276" viewBox="0 0 256 276" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="mealWarmGlow" cx="50%" cy="52%" r="50%">
+                <stop offset="0%" stop-color="rgba(242,167,27,0.22)"/>
+                <stop offset="100%" stop-color="rgba(242,167,27,0)"/>
+              </radialGradient>
+              <linearGradient id="drumstickGlaze" x1="82" y1="106" x2="168" y2="168" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f7b43c"/>
+                <stop offset="48%" stop-color="#d97714"/>
+                <stop offset="100%" stop-color="#8f3f06"/>
+              </linearGradient>
+              <linearGradient id="goldBowl" x1="48" y1="164" x2="208" y2="238" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1e222d"/>
+                <stop offset="100%" stop-color="#0d1017"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Warm subtle golden aura -->
+            <circle cx="128" cy="150" r="102" fill="url(#mealWarmGlow)" id="mealHalo"/>
+
+            <!-- Gentle Rising Steam Wisps (3 compact, delicate S-curves above chicken leg & rice) -->
+            <g id="steamGroup">
+              <path id="steam1" d="M95 108 C91 98, 99 88, 94 76 C91 69, 96 63, 94 57"
+                    stroke="rgba(255,244,218,0.52)" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+              <path id="steam2" d="M128 101 C123 89, 134 78, 127 65 C123 57, 130 50, 127 43"
+                    stroke="rgba(255,244,218,0.62)" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+              <path id="steam3" d="M159 110 C155 100, 163 90, 158 78 C155 71, 160 65, 158 59"
+                    stroke="rgba(255,244,218,0.48)" stroke-width="2.7" stroke-linecap="round" fill="none"/>
+            </g>
+
+            <!-- Bowl back rim -->
+            <ellipse cx="128" cy="168" rx="78" ry="22" fill="#141821" stroke="rgba(242,167,27,0.55)" stroke-width="2.2"/>
+
+            <!-- Fluffy white rice mound -->
+            <path d="M62 168 C66 136, 96 126, 128 126 C160 126, 190 136, 194 168 C170 180, 86 180, 62 168 Z"
+                  fill="#f7f2e7" stroke="#dfd5c3" stroke-width="1.4"/>
+            <!-- Subtle rice grain texture arcs -->
+            <path d="M82 154 Q88 150 94 154 M98 160 Q104 156 110 160 M148 158 Q154 154 160 158 M76 164 Q82 161 88 164"
+                  stroke="#d8ccb8" stroke-width="1.8" stroke-linecap="round"/>
+
+            <!-- Fresh green菜心 tucked on left for balanced meal -->
+            <path d="M68 158 C58 136, 78 120, 96 136 C104 143, 92 160, 68 158 Z" fill="#4ca668" stroke="#2d6e42" stroke-width="1.5"/>
+            <path d="M82 154 C78 140, 88 128, 102 138" stroke="#9be0ae" stroke-width="1.8" stroke-linecap="round"/>
+
+            <!-- Halved soft-boiled braised egg on right-back -->
+            <g transform="rotate(14 164 142)">
+              <ellipse cx="164" cy="142" rx="18" ry="14" fill="#f5efe4" stroke="#b58348" stroke-width="2"/>
+              <ellipse cx="164" cy="143" rx="9.5" ry="7.5" fill="#f29b1d"/>
+              <circle cx="161" cy="141" r="2.2" fill="#ffd984"/>
+            </g>
+
+            <!-- Hero Roasted Chicken Leg (大鸡腿) -->
+            <g id="chickenLeg" transform="rotate(-14 128 138)">
+              <!-- Bone handle sticking out right -->
+              <path d="M160 140 L188 140 C192 135, 198 137, 197 143 C200 148, 193 153, 188 148 L160 148 Z"
+                    fill="#f3ead8" stroke="#cbbba0" stroke-width="1.6" stroke-linejoin="round"/>
+              <!-- Plump roasted drumstick meat -->
+              <path d="M82 142 C80 120, 104 108, 132 114 C150 118, 162 130, 165 138 C167 144, 165 151, 158 155 C142 164, 108 166, 90 156 C84 152, 82 147, 82 142 Z"
+                    fill="url(#drumstickGlaze)" stroke="#6e2e03" stroke-width="1.8"/>
+              <!-- Appetizing crispy glaze highlight & grill marks -->
+              <path d="M96 125 C112 119, 132 121, 146 129" stroke="rgba(255,236,185,0.68)" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M106 136 L116 146 M124 134 L134 145" stroke="rgba(92,35,2,0.48)" stroke-width="2.2" stroke-linecap="round"/>
+              <!-- Sesame seeds sprinkle -->
+              <ellipse cx="114" cy="128" rx="2" ry="1.1" fill="#fff5d6" transform="rotate(-18 114 128)"/>
+              <ellipse cx="128" cy="131" rx="2" ry="1.1" fill="#fff5d6" transform="rotate(12 128 131)"/>
+              <ellipse cx="121" cy="138" rx="1.8" ry="1" fill="#fff5d6"/>
+            </g>
+
+            <!-- Black-Gold Donburi Bowl Front -->
+            <path d="M50 168 C53 216, 85 236, 128 236 C171 236, 203 216, 206 168 C182 184, 74 184, 50 168 Z"
+                  fill="url(#goldBowl)" stroke="rgba(242,167,27,0.68)" stroke-width="2.2"/>
+            <!-- Signature thin gold decorative line on bowl -->
+            <path d="M61 188 C86 200, 170 200, 195 188" stroke="rgba(242,167,27,0.42)" stroke-width="1.6" fill="none"/>
+            <!-- Bowl foot -->
+            <path d="M96 234 L100 244 L156 244 L160 234" fill="#0f131c" stroke="rgba(242,167,27,0.48)" stroke-width="1.8"/>
+          </svg>
+        </div>
+
+      </div>
+
+      <div class="focus-reticle" id="focusReticle">
+        <div class="fr-c tl"></div>
+        <div class="fr-c tr"></div>
+        <div class="fr-c bl"></div>
+        <div class="fr-c br"></div>
+      </div>
+      <div class="af-badge" id="afBadge">LIVE · PROOF</div>
+    </div>
+
+    <!-- Layout 2: Left 3 Cards -->
+    <div class="cards-col" id="cardsCol"></div>
+
+    <!-- Lower Title Bar + Stamp -->
+    <div class="title-zone" id="titleZone">
+      <div class="title-bar" id="titleBar">
+        <div class="title-eyebrow" id="titleEyebrow">KEY INSIGHT · 02</div>
+        <div class="title-line">
+          <span class="title-white" id="titleWhite"></span>
+          <span class="title-key-wrap" id="titleKeyWrap">
+            <span class="title-key" id="titleKey">基本控制正餐</span>
+            <span class="title-underline" id="titleUnderline"></span>
+          </span>
+        </div>
+        <div class="red-stamp" id="redStamp">核心</div>
+      </div>
+    </div>
+
+    <!-- Bottom Camera Telemetry -->
+    <div class="vf-bottom-hud">
+      <span>ISO <span class="gold-txt">200</span> · F<span class="gold-txt">1.8</span> · 1/125</span>
+      <span id="hudMiddle">RAW · 4K 30P</span>
+      <span class="battery-icon">
+        <span>86%</span>
+        <span class="bat-box"><span class="bat-fill"></span></span>
+      </span>
+    </div>
+
+    <!-- Opening Shutter Blades & Flash -->
+    <div class="shutter-flash" id="shutterFlash"></div>
+    <div class="shutter-top" id="shutterTop"></div>
+    <div class="shutter-bot" id="shutterBot"></div>
+  </div>
+
+  <!-- Bottom 9:16 Kit-2 Capsule Subtitle -->
+  <div class="subtitle-zone">
+    <div class="capsule-sub" id="capsuleSub"></div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+  const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
+  const easeOutQuint = t => 1 - Math.pow(1 - clamp(t), 5);
+  const easeOutBack = (t, s = 1.7) => {
+    const x = clamp(t) - 1;
+    return 1 + (s + 1) * x * x * x + s * x * x;
+  };
+
+  let CONFIG = null;
+
+  function buildTexture(type) {
+    const svg = document.getElementById("bgTexture");
+    svg.innerHTML = "";
+    if (type === 4) {
+      let html = `<g id="texGroup" opacity="0.22">`;
+      for (let x = 0; x <= 1080; x += 60) {
+        html += `<line x1="${x}" y1="0" x2="${x}" y2="1440" stroke="rgba(242,167,27,0.22)" stroke-width="1"/>`;
+      }
+      for (let y = 0; y <= 1440; y += 60) {
+        html += `<line x1="0" y1="${y}" x2="1080" y2="${y}" stroke="rgba(242,167,27,0.22)" stroke-width="1"/>`;
+      }
+      html += `</g>`;
+      svg.innerHTML = html;
+    }
+  }
+
+  function buildCards(items) {
+    const col = document.getElementById("cardsCol");
+    col.innerHTML = "";
+    (items || []).forEach((it, idx) => {
+      const card = document.createElement("div");
+      card.className = "info-card";
+      card.id = `card-${idx}`;
+      const num = String(idx + 1).padStart(2, "0");
+      const markSvg = it.mark === 1
+        ? `<svg width="58" height="58" viewBox="0 0 60 60">
+             <circle cx="30" cy="30" r="25" fill="rgba(255,59,48,0.15)" stroke="#ff3b30" stroke-width="3.5" id="mark-ring-${idx}" stroke-dasharray="160" stroke-dashoffset="160"/>
+             <path d="M19 19 L41 41" stroke="#ff3b30" stroke-width="5.5" stroke-linecap="round" id="mark-a-${idx}" stroke-dasharray="34" stroke-dashoffset="34"/>
+             <path d="M41 19 L19 41" stroke="#ff3b30" stroke-width="5.5" stroke-linecap="round" id="mark-b-${idx}" stroke-dasharray="34" stroke-dashoffset="34"/>
+           </svg>`
+        : `<svg width="58" height="58" viewBox="0 0 60 60">
+             <circle cx="30" cy="30" r="25" fill="rgba(242,167,27,0.18)" stroke="#f2a71b" stroke-width="3.5" id="mark-ring-${idx}" stroke-dasharray="160" stroke-dashoffset="160"/>
+             <path d="M16 31 L26 41 L45 20" fill="none" stroke="#f2a71b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" id="mark-a-${idx}" stroke-dasharray="50" stroke-dashoffset="50"/>
+           </svg>`;
+
+      const strikeSvg = it.mark === 1
+        ? `<svg class="strike-svg" viewBox="0 0 452 158" preserveAspectRatio="none">
+             <line x1="20" y1="92" x2="368" y2="82" stroke="#ff3b30" stroke-width="8.5" stroke-linecap="round"
+                   id="strike-${idx}" stroke-dasharray="360" stroke-dashoffset="360"
+                   style="filter: drop-shadow(0 0 8px rgba(255,59,48,0.85));"/>
+           </svg>`
+        : `<div class="card-sheen" id="sheen-${idx}"></div>`;
+
+      card.innerHTML = `
+        <div class="card-num">POINT ${num}</div>
+        <div class="card-text" id="card-txt-${idx}">${it.text}</div>
+        <div class="card-mark-slot">${markSvg}</div>
+        ${strikeSvg}
+      `;
+      col.appendChild(card);
+    });
+  }
+
+  window.initShot = function(cfg) {
+    CONFIG = cfg;
+    document.getElementById("modePill").textContent = cfg.mode;
+    document.getElementById("chapterTag").textContent = cfg.chapter;
+    document.getElementById("titleEyebrow").textContent = cfg.eyebrow || "KEY INSIGHT · 02";
+    document.getElementById("titleWhite").textContent = "";
+    document.getElementById("titleKey").textContent = cfg.titleKey || "";
+    document.getElementById("redStamp").textContent = cfg.stamp || "";
+    buildTexture(cfg.texture);
+    buildCards(cfg.items || []);
+  };
+
+  function renderMiniScenes(t) {
+    // --- SCENE 1: 计算热量 (0.45s -> 2.55s) ---
+    const s1 = document.getElementById("sceneCalc");
+    const s1In = easeOutCubic((t - 0.45) / 0.34);
+    const s1Out = clamp((t - 2.30) / 0.26);
+    const s1StrikeDim = easeOutCubic((t - 1.60) / 0.28) * 0.38; // gentle dim when red X hits
+    const s1Op = clamp((t - 0.45) / 0.24) * (1 - s1Out) * (1 - s1StrikeDim);
+    const s1Y = (1 - s1In) * 8 - s1Out * 6;
+    const s1Sc = 0.96 + 0.04 * s1In;
+    s1.style.opacity = s1Op.toFixed(3);
+    s1.style.transform = `translateY(${s1Y.toFixed(2)}px) scale(${s1Sc.toFixed(4)})`;
+
+    // Calculator LCD digits & gentle key presses
+    let kcalStr = "185";
+    let formulaStr = "185g × 1.00";
+    let gramStr = "185g";
+    if (t >= 0.80 && t < 1.08) {
+      kcalStr = "305";
+      formulaStr = "185g + 120";
+      gramStr = "242g";
+    } else if (t >= 1.08 && t < 1.34) {
+      kcalStr = "448";
+      formulaStr = "305 + 143";
+      gramStr = "310g";
+    } else if (t >= 1.34) {
+      kcalStr = "508.5";
+      formulaStr = "448 + 60.5 =";
+      gramStr = "328g";
+    }
+    const calcValEl = document.getElementById("calcVal");
+    calcValEl.textContent = kcalStr;
+    document.getElementById("calcFormula").textContent = formulaStr;
+    document.getElementById("gramText").textContent = gramStr;
+    calcValEl.setAttribute("fill", t >= 1.62 ? "#ff6961" : "#f2a71b");
+
+    // Subtle key depression sequence: key 2 (+), key 4 (5), key 8 (=)
+    const pressEvents = [
+      { idx: 2, at: 0.78 },
+      { idx: 4, at: 1.06 },
+      { idx: 8, at: 1.32 },
+    ];
+    for (let i = 0; i < 9; i++) {
+      const kG = document.getElementById(`key-${i}`);
+      kG.setAttribute("transform", "translate(0, 0)");
+    }
+    pressEvents.forEach(pe => {
+      const dt = t - pe.at;
+      if (dt >= 0 && dt < 0.22) {
+        const p = Math.sin((dt / 0.22) * Math.PI);
+        document.getElementById(`key-${pe.idx}`).setAttribute("transform", `translate(0, ${(p * 1.8).toFixed(2)})`);
+      }
+    });
+    // Gentle hover on gram badge
+    const gramFloat = Math.sin(t * 2.6) * 2.0;
+    document.getElementById("gramBadge").setAttribute("transform", `translate(0, ${gramFloat.toFixed(2)})`);
+
+
+    // --- SCENE 2: 吃水煮菜 (2.48s -> 4.72s) ---
+    const s2 = document.getElementById("sceneVeg");
+    const s2In = easeOutCubic((t - 2.48) / 0.34);
+    const s2Out = clamp((t - 4.44) / 0.26);
+    const s2StrikeDim = easeOutCubic((t - 3.60) / 0.28) * 0.38;
+    const s2Op = clamp((t - 2.48) / 0.24) * (1 - s2Out) * (1 - s2StrikeDim);
+    const s2Y = (1 - s2In) * 8 - s2Out * 6;
+    const s2Sc = 0.96 + 0.04 * s2In;
+    s2.style.opacity = s2Op.toFixed(3);
+    s2.style.transform = `translateY(${s2Y.toFixed(2)}px) scale(${s2Sc.toFixed(4)})`;
+
+    // Chopsticks gently lift broccoli (-8px) + 2 small nibble dips at t=3.02s & t=3.32s
+    const liftP = easeOutCubic((t - 2.58) / 0.38);
+    const droopP = easeOutCubic((t - 3.62) / 0.32); // slight reluctant droop after X
+    let nibbleDip = 0;
+    if (t >= 2.98 && t < 3.16) {
+      nibbleDip = Math.sin(((t - 2.98) / 0.18) * Math.PI) * 2.8;
+    } else if (t >= 3.28 && t < 3.46) {
+      nibbleDip = Math.sin(((t - 3.28) / 0.18) * Math.PI) * 2.8;
+    }
+    const liftY = 8 * (1 - liftP) - 4 * liftP + 5 * droopP + nibbleDip;
+    const liftX = -2 * liftP;
+    document.getElementById("chopstickLiftGroup").setAttribute(
+      "transform",
+      `translate(${liftX.toFixed(2)}, ${liftY.toFixed(2)})`
+    );
+
+    // Bite 1 at 2.98s, Bite 2 at 3.30s
+    const b1 = easeOutCubic((t - 2.98) / 0.09);
+    const b2 = easeOutCubic((t - 3.30) / 0.09);
+    document.getElementById("biteGroup1").style.transform = `scale(${b1.toFixed(3)})`;
+    document.getElementById("biteGroup2").style.transform = `scale(${b2.toFixed(3)})`;
+
+    // Tiny green crumbs & subtle nibble ticks briefly on each bite
+    let crumbOp = 0, crumbDy = 0, tickOp = 0;
+    if (t >= 2.98 && t < 3.24) {
+      const cp = (t - 2.98) / 0.26;
+      crumbOp = Math.sin(cp * Math.PI) * 0.85;
+      tickOp = cp < 0.55 ? Math.sin((cp / 0.55) * Math.PI) * 0.75 : 0;
+      crumbDy = cp * 8;
+    } else if (t >= 3.30 && t < 3.56) {
+      const cp = (t - 3.30) / 0.26;
+      crumbOp = Math.sin(cp * Math.PI) * 0.85;
+      tickOp = cp < 0.55 ? Math.sin((cp / 0.55) * Math.PI) * 0.75 : 0;
+      crumbDy = cp * 8;
+    }
+    const crumbsEl = document.getElementById("vegCrumbs");
+    crumbsEl.setAttribute("opacity", crumbOp.toFixed(3));
+    crumbsEl.setAttribute("transform", `translate(0, ${crumbDy.toFixed(2)})`);
+    document.getElementById("nibbleTicks").setAttribute("opacity", tickOp.toFixed(3));
+
+    // Subtle reluctant sweat drop after second bite
+    const sweatP = easeOutCubic((t - 3.36) / 0.24);
+    const sweatEl = document.getElementById("vegSweat");
+    sweatEl.setAttribute("opacity", (sweatP * 0.78).toFixed(3));
+    sweatEl.setAttribute("transform", `translate(0, ${(sweatP * 3).toFixed(2)})`);
+
+
+    // --- SCENE 3: 鸡腿饭冒热气 (4.68s -> 8.00s) ---
+    const s3 = document.getElementById("sceneMeal");
+    const s3In = easeOutCubic((t - 4.68) / 0.38);
+    const s3Op = clamp((t - 4.68) / 0.26);
+    // Gentle micro-pulse when gold checkmark lands at 5.70s
+    let checkPulse = 0;
+    if (t >= 5.70 && t < 6.18) {
+      checkPulse = Math.sin(((t - 5.70) / 0.48) * Math.PI) * 0.022;
+    }
+    const s3Y = (1 - s3In) * 8;
+    const s3Sc = 0.96 + 0.04 * s3In + checkPulse;
+    s3.style.opacity = s3Op.toFixed(3);
+    s3.style.transform = `translateY(${s3Y.toFixed(2)}px) scale(${s3Sc.toFixed(4)})`;
+
+    // Warm halo gently brightens slightly after checkmark
+    const haloBoost = easeOutCubic((t - 5.70) / 0.45);
+    document.getElementById("mealHalo").setAttribute("opacity", (0.7 + 0.3 * haloBoost).toFixed(3));
+
+    // 3 soft rising steam wisps (gentle continuous upward drift + slight horizontal sway)
+    const steamCfg = [
+      { id: "steam1", baseX: 92, phase: 0.0, amp: 2.2 },
+      { id: "steam2", baseX: 128, phase: 0.35, amp: 2.6 },
+      { id: "steam3", baseX: 162, phase: 0.68, amp: 2.0 },
+    ];
+    steamCfg.forEach(st => {
+      const el = document.getElementById(st.id);
+      const localT = Math.max(0, t - 4.70);
+      const cyc = (localT * 0.55 + st.phase) % 1.0; // calm ~1.8s steam cycle
+      const riseY = -cyc * 12;
+      const swayX = Math.sin((localT * 2.2) + st.phase * 6.28) * st.amp;
+      const stOp = Math.sin(cyc * Math.PI) * 0.58;
+      el.setAttribute("transform", `translate(${swayX.toFixed(2)}, ${riseY.toFixed(2)})`);
+      el.setAttribute("opacity", stOp.toFixed(3));
+    });
+  }
+
+  window.renderAt = function(t) {
+    const cfg = CONFIG;
+    const dur = cfg.durationSeconds;
+
+    // 1. Mechanical Shutter (0.0 -> 0.34s)
+    const shP = easeOutQuint(t / 0.34);
+    document.getElementById("shutterTop").style.transform = `translateY(${-shP * 102}%)`;
+    document.getElementById("shutterBot").style.transform = `translateY(${shP * 102}%)`;
+    const flash = t < 0.08 ? (t / 0.08) * 0.55 : clamp(1 - (t - 0.08) / 0.22) * 0.55;
+    document.getElementById("shutterFlash").style.opacity = flash.toFixed(3);
+
+    // 2. Focus corners tighten in
+    const corP = easeOutBack(t / 0.48, 1.4);
+    const corScale = 1.07 - 0.07 * corP;
+    document.getElementById("vfCorners").style.transform = `scale(${corScale.toFixed(4)})`;
+    const frP = easeOutBack((t - 0.12) / 0.42, 1.5);
+    const frScale = 1.14 - 0.14 * frP;
+    document.getElementById("focusReticle").style.transform = `scale(${frScale.toFixed(4)})`;
+
+    // 3. Mode pill 3D flip-in (0.14 -> 0.58s)
+    const modeP = easeOutBack((t - 0.14) / 0.44, 1.4);
+    document.getElementById("modePill").style.transform = `rotateX(${((1 - modeP) * -82).toFixed(2)}deg)`;
+    document.getElementById("modePill").style.opacity = clamp((t - 0.12) / 0.18).toFixed(3);
+
+    // 4. Live REC timer & blinking red dot
+    const recSec = Math.floor(cfg.recStart + t);
+    const mm = String(Math.floor(recSec / 60)).padStart(2, "0");
+    const ss = String(recSec % 60).padStart(2, "0");
+    document.getElementById("recText").textContent = `REC ${mm}:${ss}`;
+    const blink = (Math.sin(t * Math.PI * 2.2) * 0.38 + 0.62);
+    document.getElementById("recDot").style.opacity = blink.toFixed(3);
+
+    // 5. Animated background texture
+    const texG = document.getElementById("texGroup");
+    if (texG && cfg.texture === 4) {
+      const dx = (t * 14) % 60;
+      texG.setAttribute("transform", `translate(${dx.toFixed(1)}, ${(dx * 0.6).toFixed(1)})`);
+    }
+
+    // 6. Right-side 3 Mini-Animations
+    renderMiniScenes(t);
+
+    // 7. Layout 2 Cards & Animated Marks
+    (cfg.items || []).forEach((it, idx) => {
+      const card = document.getElementById(`card-${idx}`);
+      const inP = easeOutCubic((t - it.at) / 0.38);
+      const tx = (1 - inP) * -90;
+      card.style.opacity = clamp((t - it.at) / 0.22).toFixed(3);
+
+      const mT = t - it.markAt;
+      let shakeX = 0;
+      if (mT >= 0 && mT < 0.25 && it.mark === 1) {
+        shakeX = Math.sin(mT * 75) * 7 * (1 - mT / 0.25);
+      }
+      card.style.transform = `translateX(${(tx + shakeX).toFixed(2)}px)`;
+
+      const markP = easeOutCubic(mT / 0.34);
+      const ring = document.getElementById(`mark-ring-${idx}`);
+      if (ring) ring.style.strokeDashoffset = (160 * (1 - markP)).toFixed(1);
+
+      if (it.mark === 1) {
+        const aP = easeOutCubic((mT - 0.06) / 0.20);
+        const bP = easeOutCubic((mT - 0.16) / 0.20);
+        document.getElementById(`mark-a-${idx}`).style.strokeDashoffset = (34 * (1 - aP)).toFixed(1);
+        document.getElementById(`mark-b-${idx}`).style.strokeDashoffset = (34 * (1 - bP)).toFixed(1);
+        const sP = easeOutCubic((mT - 0.04) / 0.26);
+        document.getElementById(`strike-${idx}`).style.strokeDashoffset = (360 * (1 - sP)).toFixed(1);
+        const txt = document.getElementById(`card-txt-${idx}`);
+        txt.style.opacity = (1 - 0.42 * sP).toFixed(3);
+      } else if (it.mark === 2) {
+        const cP = easeOutCubic((mT - 0.08) / 0.28);
+        document.getElementById(`mark-a-${idx}`).style.strokeDashoffset = (50 * (1 - cP)).toFixed(1);
+        card.classList.toggle("positive-active", mT >= 0.04);
+        const sheen = document.getElementById(`sheen-${idx}`);
+        if (sheen) {
+          const sh = clamp((mT - 0.05) / 0.55);
+          sheen.style.left = `${(-60 + sh * 220).toFixed(1)}%`;
+          sheen.style.opacity = (mT >= 0.05 && mT <= 0.65) ? "1" : "0";
+        }
+      }
+    });
+
+    // 8. Lower Title Bar + Type Reveal + Gold Key Pop + Red Stamp Slam
+    const tb = document.getElementById("titleBar");
+    const tbP = easeOutBack((t - cfg.titleAt) / 0.42, 1.2);
+    tb.style.opacity = clamp((t - cfg.titleAt) / 0.2).toFixed(3);
+    tb.style.transform = `translateY(${((1 - tbP) * 34).toFixed(2)}px) scaleX(${(0.86 + 0.14 * tbP).toFixed(4)})`;
+
+    const fullW = cfg.title || "";
+    const wElapsed = Math.max(0, t - (cfg.titleAt + 0.12));
+    const chars = Math.min(fullW.length, Math.floor(wElapsed * 22));
+    document.getElementById("titleWhite").textContent = fullW.slice(0, chars);
+
+    const kT = t - cfg.keyAt;
+    const kP = easeOutBack(kT / 0.36, 2.0);
+    const kw = document.getElementById("titleKeyWrap");
+    kw.style.opacity = clamp(kT / 0.12).toFixed(3);
+    kw.style.transform = `scale(${(0.45 + 0.55 * kP).toFixed(4)}) translateY(${((1 - kP) * -14).toFixed(2)}px)`;
+    const ulP = easeOutCubic((kT - 0.14) / 0.32);
+    document.getElementById("titleUnderline").style.transform = `scaleX(${ulP.toFixed(4)})`;
+
+    let stageShakeX = 0, stageShakeY = 0;
+    if (cfg.stamp) {
+      const sT = t - cfg.stampAt;
+      const sEl = document.getElementById("redStamp");
+      if (sT < 0) {
+        sEl.style.opacity = "0";
+      } else {
+        const sP = easeOutCubic(sT / 0.18);
+        const sc = 2.4 - 1.4 * sP;
+        const rot = -14 + (1 - sP) * 10;
+        sEl.style.opacity = clamp(sT / 0.08).toFixed(3);
+        sEl.style.transform = `rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+        if (sT >= 0.10 && sT < 0.34) {
+          const decay = 1 - (sT - 0.10) / 0.24;
+          stageShakeX = Math.sin(sT * 110) * 6 * decay;
+          stageShakeY = Math.cos(sT * 130) * 5 * decay;
+        }
+      }
+    }
+    document.getElementById("vfStage").style.transform = `translate(${stageShakeX.toFixed(2)}px, ${stageShakeY.toFixed(2)}px)`;
+
+    // 9. Bottom Kit-2 Capsule Subtitle
+    const subEl = document.getElementById("capsuleSub");
+    const activeSub = (cfg.subtitles || []).find(s => t >= s.start && t < s.end)
+      || (cfg.subtitles || [])[cfg.subtitles.length - 1];
+    if (activeSub) {
+      const subP = easeOutBack((t - activeSub.start) / 0.24, 1.3);
+      subEl.innerHTML = activeSub.html;
+      subEl.style.opacity = clamp((t - activeSub.start) / 0.12).toFixed(3);
+      subEl.style.transform = `translateY(${((1 - subP) * 14).toFixed(2)}px) scale(${(0.95 + 0.05 * subP).toFixed(4)})`;
+    }
+
+    document.getElementById("progressFill").style.width = `${(clamp(t / dur) * 100).toFixed(2)}%`;
+  };
+</script>
+</body>
+</html>

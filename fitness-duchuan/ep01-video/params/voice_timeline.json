@@ -1,0 +1,50 @@
+{
+  "total_duration": 40.4,
+  "segments": [
+    {
+      "shot": 1,
+      "file": "uploaded_media_0_1796109117512.m4a",
+      "src_start": 0.8,
+      "src_end": 4.2,
+      "slot_start": 0.0,
+      "slot_dur": 4.8,
+      "audio_placed_at": 0.0
+    },
+    {
+      "shot": 2,
+      "file": "uploaded_media_1_1796109117512.m4a",
+      "src_start": 0.81,
+      "src_end": 6.95,
+      "slot_start": 4.8,
+      "slot_dur": 7.0,
+      "audio_placed_at": 4.92
+    },
+    {
+      "shot": 3,
+      "file": "uploaded_media_2_1796109117512.m4a",
+      "src_start": 0.94,
+      "src_end": 7.55,
+      "slot_start": 11.8,
+      "slot_dur": 8.0,
+      "audio_placed_at": 12.15
+    },
+    {
+      "shot": 4,
+      "file": "uploaded_media_3_1796109117512.m4a",
+      "src_start": 1.55,
+      "src_end": 12.5,
+      "slot_start": 19.8,
+      "slot_dur": 11.6,
+      "audio_placed_at": 19.95
+    },
+    {
+      "shot": 5,
+      "file": "uploaded_media_4_1796109117512.m4a",
+      "src_start": 0.72,
+      "src_end": 9.05,
+      "slot_start": 31.4,
+      "slot_dur": 9.0,
+      "audio_placed_at": 31.55
+    }
+  ]
+}
