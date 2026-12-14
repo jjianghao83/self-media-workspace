@@ -20,6 +20,7 @@
     "manual-paste"
   ],
   "enabled_perf_adapters": [
+    "douyin-open-cli",
     "douyin-session"
   ],
   "last_bump_at": null,

@@ -33,6 +33,11 @@
 - **写稿 / 选题策划（内容工坊）**：先读 `fitness-duchuan/PROMPT_1_内容工坊.md`、`content-system-v1.md`、`script_patterns.md`、`audience.md`、`STATUS.md`。
 - **审稿打分 / 预测 / 复盘（运营总控）**：先读 `fitness-duchuan/PROMPT_2_运营总控.md`、`WORKFLOW.md`、`rubric_notes.md`、`STATUS.md`、`videos/*/report.md`。
 
+## 抖音数据通道（双通道互补）
+
+- **日常轻量查询与对标拆解**：官方 `douyin-open-cli`（已登录授权，可极速拉取作品列表、提取视频文本/逐字稿、读取收藏夹对标素材）
+- **T+3 天深度复盘**：`douyin-session`（保留用于抓取完播率、2 秒跳出率、吸粉量与评论区文本）
+
 ## 刻意排除在 Git 之外的目录
 
 - `.auth/`、`.cheat-secrets.json` 等平台登录态与密钥（安全红线）

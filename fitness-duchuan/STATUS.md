@@ -35,7 +35,7 @@
 
 - `rubric_notes.md`: ~248 行（健康，<600 警戒线；blind 白名单纯净，无本人实绩泄漏）
 - `hooks_installed`: ✅ 脚本已安装（Windows 无 bash，由运营总控在协议层严格执行预测不可变）
-- `enabled_perf_adapters`: `["douyin-session"]`（✅ 已登录并验证可自动抓列表、留存指标与评论）
+- `enabled_perf_adapters`: `["douyin-open-cli", "douyin-session"]`（官方 `douyin-open-cli` v1.0.12 已装好，用于查作品列表/提取文本/查收藏；`douyin-session` 保留用于 T+3d 抓完播率/2s跳出率/评论）
 - `benchmark_status`: ✅ `imported`（阿虎_Y，5 条样本）
 
 ## 下一步建议
